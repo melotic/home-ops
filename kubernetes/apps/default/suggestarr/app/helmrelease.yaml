@@ -1,0 +1,83 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: suggestarr
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: suggestarr
+  interval: 1h
+  values:
+    controllers:
+      suggestarr:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: docker.io/ciuse99/suggestarr
+              tag: v3.5.0@sha256:21ec7ecee0fbad8644005323c8f610db0a74dd5743d5559baa6686d770cf3d62
+            env:
+              TZ: America/Chicago
+              HOME: /tmp
+              LOG_LEVEL: INFO
+              SUGGESTARR_PORT: &port 5000
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: *port
+                  initialDelaySeconds: 15
+                  periodSeconds: 20
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness: *probes
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: "SuggestArr"
+          gethomepage.dev/description: "Watch-history recommendations"
+          gethomepage.dev/group: "Library"
+          gethomepage.dev/weight: "45"
+          gethomepage.dev/href: "https://suggestarr.melotic.dev"
+        hostnames:
+          - "{{ .Release.Name }}.melotic.dev"
+        parentRefs:
+          - name: envoy-internal
+            namespace: network
+            sectionName: https
+    persistence:
+      config:
+        existingClaim: suggestarr
+        globalMounts:
+          - path: /app/config/config_files
+      tmp:
+        type: emptyDir
