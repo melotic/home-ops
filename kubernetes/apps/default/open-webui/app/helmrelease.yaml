@@ -118,8 +118,8 @@ spec:
       RAG_OPENAI_API_BASE_URL: http://llama-swap.default.svc.cluster.local:8080/v1
       RAG_OPENAI_API_KEY: none
       RAG_RERANKING_ENGINE: external
-      RAG_RERANKING_MODEL: bge-rerank
-      TASK_MODEL_EXTERNAL: nemotron-bolt-e4b
+      RAG_RERANKING_MODEL: ${RERANK_MODEL}
+      TASK_MODEL_EXTERNAL: ${TEXT_MODEL}
       WEB_SEARCH_ENGINE: exa
       WEB_SEARCH_RESULT_COUNT: "3"
       ENABLE_IMAGE_GENERATION: "true"

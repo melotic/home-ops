@@ -1,0 +1,10 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cluster-models
+data:
+  TEXT_MODEL: qwen3.8-27b
+  VISION_MODEL: qwen3.8-27b
+  EMBEDDING_MODEL: bge-m3
+  RERANK_MODEL: bge-rerank

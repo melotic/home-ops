@@ -16,6 +16,9 @@ spec:
       PG_DATABASE: sure
       PG_HOST: postgres-cluster-rw.database.svc.cluster.local
       PG_USER: sure
+    substituteFrom:
+      - name: cluster-models
+        kind: ConfigMap
   sourceRef:
     kind: GitRepository
     name: flux-system
