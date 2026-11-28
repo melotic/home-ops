@@ -19,6 +19,8 @@ spec:
           name: recyclarr-secret
     deploymentAnnotations:
       reloader.stakater.com/auto: "true"
+    serviceMonitor:
+      enabled: true
     persistence:
       state:
         existingClaim: recyclarr
