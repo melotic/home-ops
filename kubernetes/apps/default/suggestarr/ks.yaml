@@ -1,0 +1,20 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/kustomization-kustomize-v1.json
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: suggestarr
+  namespace: default
+spec:
+  components:
+    - ../../../../components/kopiur/backup
+  path: ./kubernetes/apps/default/suggestarr/app
+  postBuild:
+    substitute:
+      APP: suggestarr
+      KOPIUR_CAPACITY: 5Gi
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  targetNamespace: default

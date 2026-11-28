@@ -21,6 +21,9 @@ spec:
       PG_DATABASE: openwebui
       PG_HOST: postgres-cluster-rw.database.svc.cluster.local
       PG_USER: openwebui
+    substituteFrom:
+      - name: cluster-models
+        kind: ConfigMap
   sourceRef:
     kind: GitRepository
     name: flux-system

@@ -16,6 +16,9 @@ spec:
       CROWDSEC_HTTPROUTE: karakeep
       APP: *app
       KOPIUR_CAPACITY: 5Gi
+    substituteFrom:
+      - name: cluster-models
+        kind: ConfigMap
   sourceRef:
     kind: GitRepository
     name: flux-system
