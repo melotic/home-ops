@@ -13,6 +13,8 @@ spec:
   postBuild:
     substitute:
       APP: suggestarr
+      AUTH_POLICY_NAME: suggestarr-auth
+      AUTH_HTTPROUTE: suggestarr
       KOPIUR_CAPACITY: 5Gi
   sourceRef:
     kind: GitRepository

@@ -20,10 +20,14 @@ spec:
               repository: docker.io/ciuse99/suggestarr
               tag: v3.5.0@sha256:21ec7ecee0fbad8644005323c8f610db0a74dd5743d5559baa6686d770cf3d62
             env:
-              TZ: America/Chicago
+              AUTH_MODE: trusted_header
+              AUTH_TRUSTED_CIDRS: 10.42.0.0/16,10.60.0.0/16
+              AUTH_TRUSTED_HEADER: x-authentik-username
+              AUTH_TRUSTED_HEADER_AUTO_CREATE: "true"
               HOME: /tmp
               LOG_LEVEL: INFO
               SUGGESTARR_PORT: &port 5000
+              TZ: America/Chicago
             probes:
               liveness: &probes
                 enabled: true
