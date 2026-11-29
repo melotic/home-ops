@@ -26,6 +26,7 @@ spec:
               AUTH_TRUSTED_HEADER_AUTO_CREATE: "true"
               HOME: /tmp
               LOG_LEVEL: INFO
+              PYTHONPATH: /opt/patch
               SUGGESTARR_PORT: &port 5000
               TZ: America/Chicago
             probes:
@@ -83,5 +84,11 @@ spec:
         existingClaim: suggestarr
         globalMounts:
           - path: /app/config/config_files
+      patch:
+        type: configMap
+        name: suggestarr-llm-timeout
+        globalMounts:
+          - path: /opt/patch
+            readOnly: true
       tmp:
         type: emptyDir
