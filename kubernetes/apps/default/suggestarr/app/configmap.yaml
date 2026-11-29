@@ -1,0 +1,38 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: suggestarr-llm-timeout
+data:
+  sitecustomize.py: |-
+    # Upstream hardcodes the LLM client timeout at 120s, which a cold llama-swap
+    # load plus a long ranking prompt exceeds; this raises it to 900s at import.
+    import importlib.abc
+    import sys
+
+    _TARGET = "api_service.services.llm.llm_service"
+    _OVERRIDES = {"_LLM_TIMEOUT_SECONDS": 900}
+
+    class _Patch(importlib.abc.MetaPathFinder):
+        def find_spec(self, fullname, path=None, target=None):
+            if fullname != _TARGET:
+                return None
+            for finder in sys.meta_path:
+                if finder is self:
+                    continue
+                spec = finder.find_spec(fullname, path, target)
+                if spec is not None:
+                    break
+            else:
+                return None
+            inner = spec.loader.exec_module
+
+            def exec_module(module):
+                inner(module)
+                for name, value in _OVERRIDES.items():
+                    setattr(module, name, value)
+
+            spec.loader.exec_module = exec_module
+            return spec
+
+    sys.meta_path.insert(0, _Patch())
