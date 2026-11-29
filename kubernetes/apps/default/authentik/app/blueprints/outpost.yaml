@@ -67,6 +67,19 @@ entries:
       meta_icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/homepage.svg
       meta_description: Cluster dashboard
 
+  - model: authentik_providers_proxy.proxyprovider
+    identifiers: {name: suggestarr}
+    attrs: {!!merge <<: *provider, external_host: "https://suggestarr.melotic.dev"}
+  - model: authentik_core.application
+    identifiers: {slug: suggestarr}
+    attrs:
+      !!merge <<: *app
+      name: SuggestArr
+      provider: !Find [authentik_providers_proxy.proxyprovider, [name, suggestarr]]
+      group: Library
+      meta_icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/suggestarr.svg
+      meta_description: Watch-history recommendations
+
   # Authentik replaces, rather than appends, this provider set. Keep every
   # embedded-proxy provider here so application blueprints cannot silently
   # remove a sibling from the outpost.
@@ -82,6 +95,7 @@ entries:
         - !Find [authentik_providers_proxy.proxyprovider, [name, gatus]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, victoria-logs]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, homepage]]
+        - !Find [authentik_providers_proxy.proxyprovider, [name, suggestarr]]
 
   - model: authentik_outposts.outpost
     identifiers:
