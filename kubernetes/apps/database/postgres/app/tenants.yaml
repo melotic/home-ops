@@ -42,6 +42,7 @@ spec:
       item: andtkeb6y2rfszjfubuwmclz4i
     - name: seerr
     - name: sonarr
+    - name: suggestarr
     - name: sure
   resourcesTemplate: |-
     ---
