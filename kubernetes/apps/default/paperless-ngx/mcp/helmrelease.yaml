@@ -20,7 +20,7 @@ spec:
           app:
             image:
               repository: ghcr.io/baruchiro/paperless-mcp
-              tag: 2.3.0@sha256:9f27bf5f2fef05f4912e618b0d5fc0e39854328f1b3e40a172aa5c7fe5a9732a
+              tag: 2.3.1@sha256:60b0c3b5d8ce769f3d3e2535df70356a3e3785a4cdcb925685840315abc109a7
             env:
               TZ: America/Chicago
               PAPERLESS_URL: http://paperless-ngx.default.svc.cluster.local:8000
