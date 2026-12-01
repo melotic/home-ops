@@ -20,7 +20,7 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: fluent-bit
-      version: 0.58.4
+      version: 0.59.0
   interval: 1h
   values:
     env:
