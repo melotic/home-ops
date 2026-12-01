@@ -15,6 +15,10 @@ spec:
         enabled: true
     admissionController:
       replicas: 2
+      initContainer:
+        resources:
+          limits:
+            cpu: null
       podAntiAffinity:
         requiredDuringSchedulingIgnoredDuringExecution:
           - topologyKey: kubernetes.io/hostname
