@@ -30,6 +30,9 @@ spec:
           - monitoring
     rbac:
       create: true
+    resources:
+      limits:
+        cpu: null
     podSecurityContext:
       fsGroup: 1337
     securityContext:
