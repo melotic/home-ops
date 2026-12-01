@@ -13,6 +13,7 @@ configMapGenerator:
   - name: home-assistant-packages
     files:
       - config/packages/hvac.yaml
+      - config/packages/lighting.yaml
       - config/packages/vacuum.yaml
   - name: home-assistant-dashboards
     files:

@@ -1,0 +1,131 @@
+---
+# Living room lamp: on when the room gets dark, off with the TV, never in the middle of a Plex movie.
+#
+# The G5 Flex's "Is dark" flag follows its IR switch, and the lamp alone is bright enough to flip it
+# back to day within seconds. So "Is dark" is only an on-trigger, and the dark/sunset path needs the
+# lamp to have been off for an hour; otherwise a TV-off or manual off darkens the room and the lamp
+# bounces straight back on. Sunset+20 covers evenings when other lights keep the camera in day mode.
+#
+# Plex reports episodes as media_content_type "tvshow" and films as "movie"; only "movie" blocks.
+# The late-night off waits for the ecobee to see an empty main floor instead of a flat midnight cutoff.
+automation:
+  - id: living_room_lamp_auto
+    alias: Living room – lamp on at dark, off with the TV
+    mode: queued
+    max_exceeded: silent
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.g5_flex_is_dark
+        from: "off"
+        to: "on"
+        id: dark
+      - trigger: sun.sunset
+        options:
+          offset: "00:20:00"
+        id: sunset
+      - trigger: media_player.turned_on
+        target:
+          entity_id: media_player.living_room_tv
+        id: tv_on
+      - trigger: state
+        entity_id: media_player.plex_plex_for_android_tv_4k_tv
+        attribute: media_content_type
+        from: movie
+        id: movie_ended
+      - trigger: media_player.turned_off
+        target:
+          entity_id: media_player.living_room_tv
+        options:
+          for: "00:01:00"
+        id: tv_off
+      - trigger: time
+        at: "00:00:00"
+        id: late
+      - trigger: state
+        entity_id: binary_sensor.main_floor_occupancy
+        to: "off"
+        for: "00:20:00"
+        id: late
+    actions:
+      - choose:
+          - alias: "Turn on: dark or sunset"
+            conditions:
+              - condition: trigger
+                id: [dark, sunset]
+              - condition: time # "Is dark" blips at dawn too
+                after: "14:00:00"
+                before: "23:00:00"
+              - condition: state
+                entity_id: light.lamp
+                state: "off"
+                for: "01:00:00"
+              - &no_plex_movie
+                alias: No Plex movie playing or paused
+                condition: not
+                conditions:
+                  - condition: and
+                    conditions:
+                      - condition: state
+                        entity_id: media_player.plex_plex_for_android_tv_4k_tv
+                        state: [playing, paused]
+                      - condition: state
+                        entity_id: media_player.plex_plex_for_android_tv_4k_tv
+                        attribute: media_content_type
+                        state: movie
+            sequence:
+              - action: light.turn_on
+                target:
+                  entity_id: light.lamp
+          - alias: "Turn on: TV on or movie over, after sunset"
+            conditions:
+              - condition: trigger
+                id: [tv_on, movie_ended]
+              - condition: sun.is_set
+              - condition: time
+                after: "14:00:00"
+                before: "23:00:00"
+              - condition: state
+                entity_id: light.lamp
+                state: "off"
+              - condition: media_player.is_on
+                target:
+                  entity_id: media_player.living_room_tv
+              - *no_plex_movie
+            sequence:
+              - action: light.turn_on
+                target:
+                  entity_id: light.lamp
+          - alias: "Turn off: TV off"
+            conditions:
+              - condition: trigger
+                id: tv_off
+              - condition: state
+                entity_id: light.lamp
+                state: "on"
+            sequence:
+              - action: light.turn_off
+                target:
+                  entity_id: light.lamp
+          - alias: "Turn off: after midnight, TV off, nobody on the main floor"
+            conditions:
+              - condition: trigger
+                id: late
+              - condition: time
+                after: "00:00:00"
+                before: "06:00:00"
+              - condition: state
+                entity_id: light.lamp
+                state: "on"
+              - condition: not
+                conditions:
+                  - condition: media_player.is_on
+                    target:
+                      entity_id: media_player.living_room_tv
+              - condition: state
+                entity_id: binary_sensor.main_floor_occupancy
+                state: "off"
+                for: "00:20:00"
+            sequence:
+              - action: light.turn_off
+                target:
+                  entity_id: light.lamp
