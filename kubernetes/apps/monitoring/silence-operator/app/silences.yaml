@@ -1,0 +1,13 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.giantswarm.io/silence_v1alpha1.json
+apiVersion: monitoring.giantswarm.io/v1alpha1
+kind: Silence
+metadata:
+  name: etcd-database-high-fragmentation-ratio
+  namespace: monitoring
+spec:
+  matchers:
+    - name: alertname
+      value: etcdDatabaseHighFragmentationRatio
+      isRegex: false
+      isEqual: true
