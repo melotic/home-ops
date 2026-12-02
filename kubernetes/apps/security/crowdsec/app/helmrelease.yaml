@@ -259,7 +259,6 @@ spec:
           memory: 512Mi
         limits:
           memory: 1Gi
-          cpu: null
     # ExternalSecret crowdsec (ESO/1Password) supplies both keys; chart's
     # auto-generated crowdsec-lapi-secrets path stays unused
     secrets:

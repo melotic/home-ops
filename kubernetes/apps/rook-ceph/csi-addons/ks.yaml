@@ -13,18 +13,3 @@ spec:
     namespace: rook-ceph
   targetNamespace: csi-addons-system
   wait: true
-  patches:
-    - patch: |-
-        apiVersion: apps/v1
-        kind: Deployment
-        metadata:
-          name: csi-addons-controller-manager
-          namespace: csi-addons-system
-        spec:
-          template:
-            spec:
-              containers:
-                - name: manager
-                  resources:
-                    limits:
-                      cpu: null

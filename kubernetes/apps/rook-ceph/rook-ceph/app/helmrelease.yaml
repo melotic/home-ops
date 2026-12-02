@@ -20,8 +20,3 @@ spec:
         cpu: 100m
         memory: 128Mi
       limits: {}
-    ceph-csi-operator:
-      controllerManager:
-        resources:
-          limits:
-            cpu: null
