@@ -22,7 +22,6 @@ spec:
       limits: {}
     ceph-csi-operator:
       controllerManager:
-        manager:
-          resources:
-            limits:
-              cpu: null
+        resources:
+          limits:
+            cpu: null
