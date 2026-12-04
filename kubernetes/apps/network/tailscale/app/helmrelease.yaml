@@ -11,7 +11,7 @@ spec:
       sourceRef:
         name: tailscale
         kind: HelmRepository
-      version: 1.106.3
+      version: 1.106.4
   interval: 1h
   values:
     operatorConfig:
