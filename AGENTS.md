@@ -73,3 +73,17 @@ Node args accept name or IP; `just talos node-resolve` maps between them. Destru
 
 - Renovate (`.renovaterc.json5`) bumps images (digest-pinned), chart tags in OCIRepositories, Talos/k8s versions, mise tools, and actions; commits are semantic (`feat:`, `fix:`, `chore:`, `ci:`).
 - Workflows under `.github/workflows/` are path-filtered per tool (yamlfmt, kubeconform, tflint, flate…) — a PR can show unrelated skipped checks; that's expected.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in GitHub Issues for `melotic/home-ops` (`gh` CLI); changes ship as PRs. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Five canonical roles, all namespaced under `status/`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
