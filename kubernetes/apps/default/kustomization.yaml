@@ -17,6 +17,7 @@ resources:
   - ./immich/ks.yaml
   - ./kai-rbac/ks.yaml
   - ./karakeep/ks.yaml
+  - ./llama-swap-egress.yaml
   - ./miniflux/ks.yaml
   - ./mosquitto/ks.yaml
   - ./nas-backup/ks.yaml
