@@ -77,9 +77,9 @@ spec:
       LLAMA_SWAP_API_KEY: sk-unused-local
       PROMETHEUS_MULTIPROC_DIR: /tmp/prom-multiproc
       PROXY_BASE_URL: https://litellm.melotic.dev
-      GENERIC_AUTHORIZATION_ENDPOINT: https://sso.melotic.dev/application/o/authorize/
-      GENERIC_TOKEN_ENDPOINT: https://sso.melotic.dev/application/o/token/
-      GENERIC_USERINFO_ENDPOINT: https://sso.melotic.dev/application/o/userinfo/
+      GENERIC_AUTHORIZATION_ENDPOINT: https://sso.melotic.dev/application/o/litellm/authorize/
+      GENERIC_TOKEN_ENDPOINT: https://sso.melotic.dev/application/o/litellm/token/
+      GENERIC_USERINFO_ENDPOINT: https://sso.melotic.dev/application/o/litellm/userinfo/
       GENERIC_SCOPE: openid profile email
     metricsServer:
       enabled: true
