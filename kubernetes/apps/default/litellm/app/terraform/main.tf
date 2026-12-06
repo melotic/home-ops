@@ -18,13 +18,13 @@ provider "litellm" {
 # After apply or rotation, copy that value into 1Password item "litellm", field "<alias>-key".
 locals {
   keys = {
-    hermes      = { models = ["openrouter/*"], max_budget = 3, budget_duration = "1d" }
-    sillytavern = { models = ["openrouter/*"], max_budget = null, budget_duration = null }
-    pi          = { models = ["*"], max_budget = null, budget_duration = null }
-    marinara    = { models = ["openrouter/*"], max_budget = null, budget_duration = null }
-    karakeep    = { models = ["*", "bge-m3"], max_budget = null, budget_duration = null }
-    sure        = { models = ["*"], max_budget = null, budget_duration = null }
-    suggestarr  = { models = ["*"], max_budget = null, budget_duration = null }
+    hermes      = { models = ["openrouter/*", "qwen3.8-27b"], max_budget = 3, budget_duration = "1d" }
+    sillytavern = { models = ["openrouter/*", "qwen3.8-27b", "gemma4*"] }
+    pi          = { models = ["openrouter/*", "qwen3.8-27b"] }
+    marinara    = { models = ["openrouter/*", "qwen3.8-27b", "gemma4*"] }
+    karakeep    = { models = ["qwen3.8-27b", "bge-m3"] }
+    sure        = { models = ["qwen3.8-27b"] }
+    suggestarr  = { models = ["qwen3.8-27b"] }
   }
 }
 
@@ -33,8 +33,8 @@ resource "litellm_key" "client" {
 
   key_alias       = each.key
   models          = each.value.models
-  max_budget      = each.value.max_budget
-  budget_duration = each.value.budget_duration
+  max_budget      = try(each.value.max_budget, null)
+  budget_duration = try(each.value.budget_duration, null)
   metadata = {
     managed_by       = "terraform"
     one_password_key = "${each.key}-key"

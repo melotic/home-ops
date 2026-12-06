@@ -40,10 +40,10 @@ spec:
 
         - alert: LitellmDeploymentCooledDown
           expr: |-
-            litellm_deployment_cooled_down > 0
+            increase(litellm_deployment_cooled_down_total[15m]) > 0
           annotations:
             summary: >-
-              LiteLLM deployment {{ $labels.requested_model }} on {{ $labels.api_base }} has been cooled down repeatedly
+              LiteLLM deployment {{ $labels.litellm_model_name }} on {{ $labels.api_base }} was cooled down in the last 15m
           for: 15m
           labels:
             severity: warning

@@ -85,8 +85,8 @@ spec:
             sectionName: https
     persistence:
       config:
-        # The LLM base URL lives in config.yaml on this volume, not in git;
-        # changing it is a manual edit through the app, not a manifest change.
+        # The LLM base URL lives in config.yaml on this volume, not in git; it currently
+        # points at llama-swap and moving it to the gateway is a manual edit through the app.
         existingClaim: suggestarr
         globalMounts:
           - path: /app/config/config_files

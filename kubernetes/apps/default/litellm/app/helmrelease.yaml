@@ -98,5 +98,6 @@ spec:
         store_prompts_in_spend_logs: false
         maximum_spend_logs_retention_period: 7d
       litellm_settings:
+        callbacks: ["prometheus"]
         check_provider_endpoint: true
         request_timeout: 1200
