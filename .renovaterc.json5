@@ -56,6 +56,14 @@
       automerge: true,
     },
     {
+      // A digest change under an unchanged LiteLLM release tag is the shape of a re-pushed image, not a release.
+      description: "Hold LiteLLM image digest updates for review",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/berriai/litellm"],
+      matchUpdateTypes: ["digest"],
+      automerge: false,
+    },
+    {
       description: "Auto-merge GitHub Actions",
       matchManagers: ["github-actions"],
       matchUpdateTypes: ["minor", "patch", "digest"],
