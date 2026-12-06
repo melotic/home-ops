@@ -32,6 +32,7 @@ spec:
           - {name: vchord}
           - {name: cube}
           - {name: earthdistance}
+    - name: litellm
     - name: miniflux
     - name: openwebui
       item: open-webui-postgres

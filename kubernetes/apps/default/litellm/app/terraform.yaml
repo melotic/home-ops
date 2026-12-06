@@ -1,0 +1,25 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/infra.contrib.fluxcd.io/terraform_v1alpha2.json
+apiVersion: infra.contrib.fluxcd.io/v1alpha2
+kind: Terraform
+metadata:
+  name: litellm-keys
+  namespace: default
+spec:
+  interval: 1h
+  approvePlan: auto
+  destroyResourcesOnDeletion: false
+  path: ./kubernetes/apps/default/litellm/app/terraform
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+    namespace: flux-system
+  writeOutputsToSecret:
+    name: litellm-keys
+    outputs:
+      - karakeep_key
+      - sure_key
+      - suggestarr_key
+  varsFrom:
+    - kind: Secret
+      name: litellm-keys-tfvars
