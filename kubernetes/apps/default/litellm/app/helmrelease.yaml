@@ -51,6 +51,10 @@ spec:
     masterkeySecretName: litellm-secret
     masterkeySecretKey: LITELLM_MASTER_KEY
     migrationJob:
+      # envVars reach this job too, and its rootfs is read-only with no writable /tmp,
+      # so prometheus_client cannot mmap the multiproc directory the proxy needs.
+      command: ["sh", "-c"]
+      args: ["exec env -u PROMETHEUS_MULTIPROC_DIR python litellm/proxy/prisma_migration.py"]
       hooks:
         helm:
           enabled: true
