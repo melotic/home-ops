@@ -53,7 +53,7 @@ spec:
         AUTH_LOCAL_ADMIN_OVERRIDE_ENABLED: "false"
         AUTH_JIT_MODE: create_and_link
         ALLOWED_OIDC_DOMAINS: melotic.xyz
-        OPENAI_URI_BASE: http://llama-swap.default.svc.cluster.local:8080/v1
+        OPENAI_URI_BASE: http://litellm.default.svc.cluster.local:4000/v1
         OPENAI_MODEL: ${TEXT_MODEL}
         OPENAI_SUPPORTS_RESPONSES_ENDPOINT: "false"
         OPENAI_SUPPORTS_PDF_PROCESSING: "false"
