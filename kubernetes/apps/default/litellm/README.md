@@ -1,35 +1,46 @@
 # LiteLLM gateway keys
 
-Virtual keys are Terraform state: `app/terraform` declares each key's alias, model allowlist and
-budget, and the provider generates the value. The Terraform controller writes the consumer key
-values into the `litellm-keys` Secret in `default`, which karakeep, sure and suggestarr read
-directly. Keys exist in Postgres (authoritative), the Terraform state Secret and `litellm-keys`, so
-recovering them needs no 1Password access.
+Client keys are created through the gateway's admin API with a chosen value and stored in the
+1Password item `litellm` (vault Zion) as `<alias>-key`; in-cluster consumers read them with an
+ExternalSecret like every other app. The Terraform provider is not used: it cannot return a
+generated key value, so a Terraform-created key would exist only inside LiteLLM and could never
+reach a client.
 
-The 1Password item `litellm` holds only what Terraform cannot generate: `master-key`, `salt-key`,
-`openrouter-api-key`, and the Authentik OIDC client pair. `litellm-postgres` holds the database
-password.
+| alias | models | budget |
+| --- | --- | --- |
+| hermes | `openrouter/*`, `qwen3.8-27b` | $3 / day |
+| sillytavern | `openrouter/*`, `qwen3.8-27b`, `gemma4*` | none |
+| pi | `openrouter/*`, `qwen3.8-27b` | none |
+| marinara | `openrouter/*`, `qwen3.8-27b`, `gemma4*` | none |
+| karakeep | `qwen3.8-27b`, `bge-m3` | none |
+| sure | `qwen3.8-27b` | none |
+| suggestarr | `qwen3.8-27b` | none |
+
+Only `openrouter/*` costs money, so a key without it can never spend.
 
 ## Creating a key
 
-Add an entry to `locals.keys` in `app/terraform/main.tf` (alias, models, budget). If an app needs
-the value, add an output for it and name that output in `writeOutputsToSecret` in `app/terraform.yaml`.
+```sh
+curl -sS -X POST "$GATEWAY/key/generate" -H "Authorization: Bearer $MASTER_KEY" \
+  -H 'Content-Type: application/json' \
+  -d '{"key":"sk-<chosen>","key_alias":"<alias>","models":["qwen3.8-27b"]}'
+```
+
+Then `op item edit litellm "<alias>-key[password]=sk-<chosen>"`.
 
 ## Rotating a key
 
-Delete the resource (`tofu taint` from a workstation with the gateway reachable, or remove and
-re-add it). The controller recreates it, rewrites `litellm-keys`, and the client picks up the new
-value on its next restart.
+Generate a new value, delete the old key (`/key/delete` with its value), re-run the create call with
+the new value, update 1Password, and restart the consumer.
 
 ## Revoking a key
 
-Remove the entry from `locals.keys` and apply. Deleting the resource deletes the key; the client's
-next request is rejected.
+`/key/delete` with the key value. The client's next request is rejected.
 
 ## Master key and salt
 
 - The chart reads `LITELLM_MASTER_KEY` from `litellm-secret` and exposes it to the proxy as
-  `PROXY_MASTER_KEY`, which is the name `config.yaml` references. Rotating it invalidates admin
-  access, not the issued virtual keys.
+  `PROXY_MASTER_KEY`, which is what `config.yaml` references. Rotating it invalidates admin access,
+  not the client keys.
 - `LITELLM_SALT_KEY` encrypts stored provider credentials. Changing it makes every stored credential
   undecryptable, so it is fixed for the life of the database.

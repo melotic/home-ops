@@ -28,7 +28,6 @@ spec:
           - flux-system
           - network
           - monitoring
-          - default
     rbac:
       create: true
     podSecurityContext:
