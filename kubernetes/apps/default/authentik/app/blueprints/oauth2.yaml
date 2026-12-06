@@ -157,6 +157,23 @@ entries:
       meta_publisher: Karakeep
 
   - model: authentik_providers_oauth2.oauth2provider
+    identifiers: {name: litellm}
+    attrs:
+      !!merge <<: *provider
+      client_id: !Env LITELLM_CLIENT_ID
+      client_secret: !Env LITELLM_CLIENT_SECRET
+      redirect_uris: [{url: "https://litellm.melotic.dev/sso/callback", matching_mode: strict}]
+  - model: authentik_core.application
+    identifiers: {slug: litellm}
+    attrs:
+      !!merge <<: *app
+      name: LiteLLM
+      provider: !Find [authentik_providers_oauth2.oauth2provider, [name, litellm]]
+      group: Platform
+      meta_icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/litellm.svg
+      meta_description: LLM gateway
+
+  - model: authentik_providers_oauth2.oauth2provider
     identifiers: {name: miniflux}
     attrs:
       !!merge <<: *provider
