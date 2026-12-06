@@ -13,7 +13,7 @@ spec:
     replicaCount: 2
     image:
       repository: ghcr.io/berriai/litellm
-      tag: v1.110.4@sha256:b24ca460c3793d8122b530a6fc569f73b9017e049b21681c13571a9501d11d4e
+      tag: 1.112.2@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f
       pullPolicy: IfNotPresent
     serviceAccount:
       create: true
