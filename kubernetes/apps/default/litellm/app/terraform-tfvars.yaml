@@ -1,0 +1,23 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/external-secrets.io/externalsecret_v1.json
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: litellm-keys-tfvars
+  namespace: default
+spec:
+  refreshInterval: 5m
+  secretStoreRef:
+    kind: ClusterSecretStore
+    name: onepassword
+  target:
+    name: litellm-keys-tfvars
+    template:
+      data:
+        litellm_api_base: https://litellm.melotic.dev
+        litellm_api_key: "{{ .master_key }}"
+  data:
+    - secretKey: master_key
+      remoteRef:
+        key: litellm
+        property: master-key

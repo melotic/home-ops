@@ -9,3 +9,5 @@ resources:
   - ./httproute.yaml
   - ./ocirepository.yaml
   - ./prometheusrule.yaml
+  - ./terraform-tfvars.yaml
+  - ./terraform.yaml

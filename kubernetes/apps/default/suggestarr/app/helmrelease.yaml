@@ -26,6 +26,10 @@ spec:
               AUTH_TRUSTED_HEADER_AUTO_CREATE: "true"
               HOME: /tmp
               LOG_LEVEL: INFO
+              OPENAI_API_KEY:
+                secretKeyRef:
+                  name: suggestarr-litellm
+                  key: OPENAI_API_KEY
               PYTHONPATH: /opt/patch
               SUGGESTARR_PORT: &port 5000
               TZ: America/Chicago
