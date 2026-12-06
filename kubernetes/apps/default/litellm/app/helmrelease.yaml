@@ -71,6 +71,7 @@ spec:
     envVars:
       REDIS_URL: redis://dragonfly.database.svc.cluster.local:6379/14
       LLAMA_SWAP_API_KEY: sk-unused-local
+      PROMETHEUS_MULTIPROC_DIR: /tmp/prom-multiproc
       PROXY_BASE_URL: https://litellm.melotic.dev
       GENERIC_AUTHORIZATION_ENDPOINT: https://sso.melotic.dev/application/o/authorize/
       GENERIC_TOKEN_ENDPOINT: https://sso.melotic.dev/application/o/token/
