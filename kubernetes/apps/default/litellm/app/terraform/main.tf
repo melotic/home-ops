@@ -15,7 +15,7 @@ provider "litellm" {
 }
 
 # The provider generates each key value and exports it as litellm_key.client["<alias>"].key.
-# After apply or rotation, copy that value into 1Password item "litellm", field "<alias>-key".
+# Consumer values reach the cluster through writeOutputsToSecret, not through 1Password.
 locals {
   keys = {
     hermes      = { models = ["openrouter/*", "qwen3.8-27b"], max_budget = 3, budget_duration = "1d" }
@@ -39,4 +39,19 @@ resource "litellm_key" "client" {
     managed_by       = "terraform"
     one_password_key = "${each.key}-key"
   }
+}
+
+output "karakeep_key" {
+  value     = litellm_key.client["karakeep"].key
+  sensitive = true
+}
+
+output "sure_key" {
+  value     = litellm_key.client["sure"].key
+  sensitive = true
+}
+
+output "suggestarr_key" {
+  value     = litellm_key.client["suggestarr"].key
+  sensitive = true
 }

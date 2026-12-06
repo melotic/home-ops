@@ -88,8 +88,8 @@ spec:
         - name: OPENAI_ACCESS_TOKEN
           valueFrom:
             secretKeyRef:
-              name: sure-secrets
-              key: OPENAI_ACCESS_TOKEN
+              name: litellm-keys
+              key: sure_key
     web:
       replicas: 1
     worker:

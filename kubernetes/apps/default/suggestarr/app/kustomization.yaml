@@ -6,6 +6,5 @@ components:
   - ../../../../components/authentik-proxy
 resources:
   - ./configmap.yaml
-  - ./externalsecret.yaml
   - ./helmrelease.yaml
   - ./ocirepository.yaml

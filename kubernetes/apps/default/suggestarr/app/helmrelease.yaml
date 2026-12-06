@@ -28,8 +28,8 @@ spec:
               LOG_LEVEL: INFO
               OPENAI_API_KEY:
                 secretKeyRef:
-                  name: suggestarr-litellm
-                  key: OPENAI_API_KEY
+                  name: litellm-keys
+                  key: suggestarr_key
               PYTHONPATH: /opt/patch
               SUGGESTARR_PORT: &port 5000
               TZ: America/Chicago
