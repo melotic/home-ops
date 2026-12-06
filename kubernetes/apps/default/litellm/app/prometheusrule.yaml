@@ -1,0 +1,49 @@
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: litellm
+spec:
+  groups:
+    - name: litellm.rules
+      rules:
+        - alert: LitellmBudgetNearlyExhausted
+          expr: |-
+            litellm_remaining_api_key_budget_metric < 1
+          annotations:
+            summary: >-
+              LiteLLM key {{ $labels.api_key_alias }} has less than $1 of budget left
+          for: 15m
+          labels:
+            severity: warning
+
+        - alert: LitellmUnavailable
+          expr: |-
+            up{job="litellm-metrics"} == 0
+          annotations:
+            summary: >-
+              LiteLLM metrics scrape target {{ $labels.instance }} is down, so the gateway may be serving nothing
+          for: 10m
+          labels:
+            severity: critical
+
+        - alert: LitellmDeploymentFailures
+          expr: |-
+            increase(litellm_deployment_failure_responses_total[15m]) > 0
+          annotations:
+            summary: >-
+              LiteLLM deployment {{ $labels.requested_model }} on {{ $labels.api_base }} returned failures in the last 15m
+          for: 5m
+          labels:
+            severity: warning
+
+        - alert: LitellmDeploymentCooledDown
+          expr: |-
+            litellm_deployment_cooled_down > 0
+          annotations:
+            summary: >-
+              LiteLLM deployment {{ $labels.requested_model }} on {{ $labels.api_base }} has been cooled down repeatedly
+          for: 15m
+          labels:
+            severity: warning
