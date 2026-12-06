@@ -26,6 +26,10 @@ spec:
               AUTH_TRUSTED_HEADER_AUTO_CREATE: "true"
               HOME: /tmp
               LOG_LEVEL: INFO
+              OPENAI_API_KEY:
+                secretKeyRef:
+                  name: suggestarr-litellm
+                  key: OPENAI_API_KEY
               PYTHONPATH: /opt/patch
               SUGGESTARR_PORT: &port 5000
               TZ: America/Chicago
@@ -81,6 +85,8 @@ spec:
             sectionName: https
     persistence:
       config:
+        # The LLM base URL lives in config.yaml on this volume, not in git; it still
+        # points at llama-swap and moving it is a manual edit through the app.
         existingClaim: suggestarr
         globalMounts:
           - path: /app/config/config_files

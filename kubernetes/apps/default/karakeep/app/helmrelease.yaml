@@ -61,8 +61,7 @@ spec:
               OAUTH_PROVIDER_NAME: authentik
               OAUTH_WELLKNOWN_URL: https://sso.melotic.dev/application/o/karakeep/.well-known/openid-configuration
               OCR_USE_LLM: "true"
-              OPENAI_API_KEY: sk-noop
-              OPENAI_BASE_URL: http://llama-swap.default.svc.cluster.local:8080/v1
+              OPENAI_BASE_URL: http://litellm.default.svc.cluster.local:4000/v1
               OPENAI_REASONING_EFFORT: none
             envFrom:
               - secretRef:
