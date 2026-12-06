@@ -20,7 +20,7 @@ spec:
 
         - alert: LitellmUnavailable
           expr: |-
-            up{job="litellm-metrics"} == 0
+            absent(up{job=~".*litellm.*"} == 1)
           annotations:
             summary: >-
               LiteLLM metrics scrape target {{ $labels.instance }} is down, so the gateway may be serving nothing

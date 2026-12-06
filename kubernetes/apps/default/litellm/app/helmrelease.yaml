@@ -61,7 +61,7 @@ spec:
       deployStandalone: false
       endpoint: postgres-cluster-rw.database.svc.cluster.local
       database: litellm
-      url: postgresql://$(DATABASE_USERNAME):***@$(DATABASE_HOST):5432/$(DATABASE_NAME)
+      url: postgresql://$(DATABASE_USERNAME):$(DATABASE_PASSWORD)@$(DATABASE_HOST):5432/$(DATABASE_NAME)
       secret:
         name: litellm-postgres
     redis:
