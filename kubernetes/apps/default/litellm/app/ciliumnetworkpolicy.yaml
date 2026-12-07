@@ -40,6 +40,15 @@ spec:
               protocol: TCP
             - port: "8080"
               protocol: TCP
+    # sso.melotic.dev resolves to the envoy-external load balancer, not a pod.
+    - toServices:
+        - k8sService:
+            serviceName: envoy-external
+            namespace: network
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
     - toFQDNs:
         - matchName: openrouter.ai
         - matchName: sso.melotic.dev
