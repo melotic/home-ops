@@ -30,7 +30,7 @@ spec:
               protocol: TCP
             - port: "6379"
               protocol: TCP
-    # envoy-internal for inbound routing, ts-llama-swap for local models.
+    # 10443 is the envoy listening port behind the load balancer that serves sso.
     - toEndpoints:
         - matchLabels:
             "k8s:io.kubernetes.pod.namespace": network
@@ -40,14 +40,7 @@ spec:
               protocol: TCP
             - port: "8080"
               protocol: TCP
-    # sso.melotic.dev resolves to the envoy-external load balancer, not a pod.
-    - toServices:
-        - k8sService:
-            serviceName: envoy-external
-            namespace: network
-      toPorts:
-        - ports:
-            - port: "443"
+            - port: "10443"
               protocol: TCP
     - toFQDNs:
         - matchName: openrouter.ai
