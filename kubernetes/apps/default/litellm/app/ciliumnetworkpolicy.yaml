@@ -30,7 +30,7 @@ spec:
               protocol: TCP
             - port: "6379"
               protocol: TCP
-    # envoy-internal for the OIDC token exchange, ts-llama-swap for local models.
+    # envoy-internal for inbound routing, ts-llama-swap for local models.
     - toEndpoints:
         - matchLabels:
             "k8s:io.kubernetes.pod.namespace": network
@@ -42,6 +42,7 @@ spec:
               protocol: TCP
     - toFQDNs:
         - matchName: openrouter.ai
+        - matchName: sso.melotic.dev
       toPorts:
         - ports:
             - port: "443"
