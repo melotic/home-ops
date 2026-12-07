@@ -5,9 +5,9 @@ metadata:
   name: suggestarr-llm-timeout
 data:
   sitecustomize.py: |-
-    # Two upstream behaviours are patched at import: the LLM client timeout is
-    # hardcoded at 120s (a cold llama-swap load exceeds it), and chat
-    # notifications fire once per pick instead of once per run.
+    # Upstream behaviours patched at import: the LLM client timeout is hardcoded
+    # at 120s (a cold llama-swap load exceeds it), and chat notifications are
+    # emitted per pick instead of once per run with the picks listed.
     import importlib.abc
     import sys
 
@@ -16,28 +16,26 @@ data:
     def _patch_llm_timeout(module):
         module._LLM_TIMEOUT_SECONDS = 900
 
+    def _picks_for_execution(execution_id):
+        from api_service.db.database_manager import DatabaseManager
+        db = DatabaseManager()
+        ph = '%s' if db.db_type in ('mysql', 'mariadb', 'postgres') else '?'
+        with db.get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                'SELECT m.title FROM pending_requests p LEFT JOIN metadata m '
+                'ON m.media_id = p.tmdb_id AND m.media_type = p.media_type '
+                f'WHERE p.execution_id = {ph} ORDER BY p.id',
+                (execution_id,))
+            return [row[0] for row in cursor.fetchall() if row[0]]
+
     def _patch_job_summary(module):
         """List a run's picks in its job.completed notification instead of one message per pick."""
         original = module.describe_event
 
         def describe_event(event, data, title=None, job_name=None):
             text = original(event, data, title, job_name)
-            if event != 'job.completed' or not data.get('execution_id'):
-                return text
-            try:
-                from api_service.db.database_manager import DatabaseManager
-                db = DatabaseManager()
-                ph = '%s' if db.db_type in ('mysql', 'mariadb', 'postgres') else '?'
-                with db.get_connection() as conn:
-                    cursor = conn.cursor()
-                    cursor.execute(
-                        'SELECT m.title FROM pending_requests p LEFT JOIN metadata m '
-                        'ON m.media_id = p.tmdb_id AND m.media_type = p.media_type '
-                        f'WHERE p.execution_id = {ph} ORDER BY p.id',
-                        (data['execution_id'],))
-                    picks = [row[0] for row in cursor.fetchall() if row[0]]
-            except Exception:
-                return text
+            picks = data.get('_picks') if event == 'job.completed' else None
             if not picks:
                 return text
             listed = ', '.join(picks[:25])
@@ -47,8 +45,62 @@ data:
 
         module.describe_event = describe_event
 
+    # job.completed fires before the queue worker writes the run's pending rows, so
+    # its notification is held and rendered after the next queue worker pass.
+    _DEFERRED = {}
+    _REEMIT = False
+
+    def _patch_enqueue(module):
+        original = module.WebhookMixin.enqueue_webhook_event
+
+        def enqueue_webhook_event(self, event, payload):
+            if event == 'job.completed' and payload.get('execution_id') and not _REEMIT:
+                _DEFERRED[payload['execution_id']] = [payload, 0]
+                return 0
+            return original(self, event, payload)
+
+        module.WebhookMixin.enqueue_webhook_event = enqueue_webhook_event
+
+    def _patch_queue_worker(module):
+        original = module.run_queue_worker
+
+        def run_queue_worker():
+            try:
+                original()
+            finally:
+                _flush_deferred()
+
+        module.run_queue_worker = run_queue_worker
+
+    def _flush_deferred():
+        global _REEMIT
+        if not _DEFERRED:
+            return
+        from api_service.db.database_manager import DatabaseManager
+        db = DatabaseManager()
+        for execution_id, item in list(_DEFERRED.items()):
+            payload, attempts = item
+            item[1] = attempts + 1
+            try:
+                picks = _picks_for_execution(execution_id)
+            except Exception as exc:
+                print(f'suggestarr-patch: picks lookup failed: {exc!r}', file=sys.stderr)
+                picks = []
+            if not picks and item[1] < 3:
+                continue
+            _DEFERRED.pop(execution_id, None)
+            _REEMIT = True
+            try:
+                db.enqueue_webhook_event('job.completed', dict(payload, _picks=picks))
+            except Exception:
+                pass
+            finally:
+                _REEMIT = False
+
     _PATCHES['api_service.services.llm.llm_service'] = _patch_llm_timeout
     _PATCHES['api_service.services.notification_formats'] = _patch_job_summary
+    _PATCHES['api_service.db.components.webhook_mixin'] = _patch_enqueue
+    _PATCHES['api_service.jobs.queue_worker'] = _patch_queue_worker
 
     class _Patch(importlib.abc.MetaPathFinder):
         def find_spec(self, fullname, path=None, target=None):
