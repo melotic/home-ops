@@ -119,7 +119,7 @@ spec:
             image:
               repository: docker.io/getmeili/meilisearch
               # renovate: datasource=docker depName=docker.io/getmeili/meilisearch allowedVersions=/^v?1\.50\.0$/
-              tag: v1.59.0@sha256:159db8c7967f7443f7f4b73fe0382e31cbdc27727641d9867d246c71685ad0e5
+              tag: v1.60.0@sha256:baad19324a589607f2d3782923ebbfecc20c1fd57e09a2491234256d35f269c3
             env:
               # Needed for the v1.41 -> v1.46 dumpless migration; remove after success only if operationally safe.
               # v1.50→v1.52 dumpless upgrade; remove after first successful boot.
