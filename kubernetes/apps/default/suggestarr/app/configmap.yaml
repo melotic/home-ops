@@ -5,17 +5,55 @@ metadata:
   name: suggestarr-llm-timeout
 data:
   sitecustomize.py: |-
-    # Upstream hardcodes the LLM client timeout at 120s, which a cold llama-swap
-    # load plus a long ranking prompt exceeds; this raises it to 900s at import.
+    # Two upstream behaviours are patched at import: the LLM client timeout is
+    # hardcoded at 120s (a cold llama-swap load exceeds it), and chat
+    # notifications fire once per pick instead of once per run.
     import importlib.abc
     import sys
 
-    _TARGET = "api_service.services.llm.llm_service"
-    _OVERRIDES = {"_LLM_TIMEOUT_SECONDS": 900}
+    _PATCHES = {}
+
+    def _patch_llm_timeout(module):
+        module._LLM_TIMEOUT_SECONDS = 900
+
+    def _patch_job_summary(module):
+        """List a run's picks in its job.completed notification instead of one message per pick."""
+        original = module.describe_event
+
+        def describe_event(event, data, title=None, job_name=None):
+            text = original(event, data, title, job_name)
+            if event != 'job.completed' or not data.get('execution_id'):
+                return text
+            try:
+                from api_service.db.database_manager import DatabaseManager
+                db = DatabaseManager()
+                ph = '%s' if db.db_type in ('mysql', 'mariadb', 'postgres') else '?'
+                with db.get_connection() as conn:
+                    cursor = conn.cursor()
+                    cursor.execute(
+                        'SELECT m.title FROM pending_requests p LEFT JOIN metadata m '
+                        'ON m.media_id = p.tmdb_id AND m.media_type = p.media_type '
+                        f'WHERE p.execution_id = {ph} ORDER BY p.id',
+                        (data['execution_id'],))
+                    picks = [row[0] for row in cursor.fetchall() if row[0]]
+            except Exception:
+                return text
+            if not picks:
+                return text
+            listed = ', '.join(picks[:25])
+            if len(picks) > 25:
+                listed += f' (+{len(picks) - 25} more)'
+            return f'{text}\n{len(picks)} picked: {listed}'[:1900]
+
+        module.describe_event = describe_event
+
+    _PATCHES['api_service.services.llm.llm_service'] = _patch_llm_timeout
+    _PATCHES['api_service.services.notification_formats'] = _patch_job_summary
 
     class _Patch(importlib.abc.MetaPathFinder):
         def find_spec(self, fullname, path=None, target=None):
-            if fullname != _TARGET:
+            patch = _PATCHES.get(fullname)
+            if patch is None:
                 return None
             for finder in sys.meta_path:
                 if finder is self:
@@ -29,8 +67,7 @@ data:
 
             def exec_module(module):
                 inner(module)
-                for name, value in _OVERRIDES.items():
-                    setattr(module, name, value)
+                patch(module)
 
             spec.loader.exec_module = exec_module
             return spec
