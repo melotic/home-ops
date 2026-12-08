@@ -59,8 +59,7 @@ spec:
           namespace: network
           sectionName: https
     enableOpenaiApi: true
-    openaiBaseApiUrl: http://llama-swap.default.svc.cluster.local:8080/v1
-    openaiApiKey: none
+    openaiBaseApiUrl: http://litellm.default.svc.cluster.local:4000/v1
     sso:
       enabled: true
       enableSignup: true
@@ -73,6 +72,11 @@ spec:
         providerName: authentik
         scopes: openid email profile
     extraEnvVars:
+      OPENAI_API_KEY:
+        valueFrom:
+          secretKeyRef:
+            name: open-webui-secret
+            key: OPENAI_API_KEY
       AIOHTTP_CLIENT_TIMEOUT: "3600"
       AIOHTTP_CLIENT_STREAM_IDLE_TIMEOUT: "600"
       AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST: "30"
@@ -112,11 +116,19 @@ spec:
       RAG_EMBEDDING_ENGINE: openai
       RAG_EMBEDDING_MODEL: embeddinggemma-2
       RAG_EMBEDDING_QUERY_PREFIX: "task: search result | query: "
-      RAG_EXTERNAL_RERANKER_API_KEY: none
+      RAG_EXTERNAL_RERANKER_API_KEY:
+        valueFrom:
+          secretKeyRef:
+            name: open-webui-secret
+            key: OPENAI_API_KEY
       RAG_EXTERNAL_RERANKER_TIMEOUT: "60"
-      RAG_EXTERNAL_RERANKER_URL: http://llama-swap.default.svc.cluster.local:8080/v1/rerank
-      RAG_OPENAI_API_BASE_URL: http://llama-swap.default.svc.cluster.local:8080/v1
-      RAG_OPENAI_API_KEY: none
+      RAG_EXTERNAL_RERANKER_URL: http://litellm.default.svc.cluster.local:4000/v1/rerank
+      RAG_OPENAI_API_BASE_URL: http://litellm.default.svc.cluster.local:4000/v1
+      RAG_OPENAI_API_KEY:
+        valueFrom:
+          secretKeyRef:
+            name: open-webui-secret
+            key: OPENAI_API_KEY
       RAG_RERANKING_ENGINE: external
       RAG_RERANKING_MODEL: ${RERANK_MODEL}
       TASK_MODEL_EXTERNAL: nemotron-bolt-e4b
@@ -137,8 +149,12 @@ spec:
             key: EXA_API_KEY
       IMAGE_GENERATION_ENGINE: openai
       IMAGE_GENERATION_MODEL: z-image
-      IMAGES_OPENAI_API_BASE_URL: http://llama-swap.default.svc.cluster.local:8080/v1
-      IMAGES_OPENAI_API_KEY: none
+      IMAGES_OPENAI_API_BASE_URL: http://litellm.default.svc.cluster.local:4000/v1
+      IMAGES_OPENAI_API_KEY:
+        valueFrom:
+          secretKeyRef:
+            name: open-webui-secret
+            key: OPENAI_API_KEY
       WEBUI_SECRET_KEY:
         valueFrom:
           secretKeyRef:
