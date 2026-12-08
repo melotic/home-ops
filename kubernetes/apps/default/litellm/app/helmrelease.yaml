@@ -81,6 +81,7 @@ spec:
       GENERIC_TOKEN_ENDPOINT: https://sso.melotic.dev/application/o/token/
       GENERIC_USERINFO_ENDPOINT: https://sso.melotic.dev/application/o/userinfo/
       GENERIC_SCOPE: openid profile email
+      AUTO_REDIRECT_UI_LOGIN_TO_SSO: "true"
     metricsServer:
       enabled: true
     serviceMonitor:
@@ -101,6 +102,7 @@ spec:
       general_settings:
         master_key: os.environ/PROXY_MASTER_KEY
         store_prompts_in_spend_logs: false
+        disable_env_credential_login: true
         maximum_spend_logs_retention_period: 7d
       litellm_settings:
         callbacks: ["prometheus"]
