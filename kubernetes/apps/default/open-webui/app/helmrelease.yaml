@@ -60,6 +60,8 @@ spec:
           sectionName: https
     enableOpenaiApi: true
     openaiBaseApiUrl: http://litellm.default.svc.cluster.local:4000/v1
+    openaiApiKeyExistingSecret: open-webui-secret
+    openaiApiKeyExistingSecretKey: OPENAI_API_KEY
     sso:
       enabled: true
       enableSignup: true
@@ -72,11 +74,6 @@ spec:
         providerName: authentik
         scopes: openid email profile
     extraEnvVars:
-      OPENAI_API_KEY:
-        valueFrom:
-          secretKeyRef:
-            name: open-webui-secret
-            key: OPENAI_API_KEY
       AIOHTTP_CLIENT_TIMEOUT: "3600"
       AIOHTTP_CLIENT_STREAM_IDLE_TIMEOUT: "600"
       AIOHTTP_CLIENT_TIMEOUT_MODEL_LIST: "30"
