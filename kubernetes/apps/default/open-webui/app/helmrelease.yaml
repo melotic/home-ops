@@ -119,7 +119,7 @@ spec:
             name: open-webui-secret
             key: OPENAI_API_KEY
       RAG_EXTERNAL_RERANKER_TIMEOUT: "60"
-      RAG_EXTERNAL_RERANKER_URL: http://litellm.default.svc.cluster.local:4000/v1/rerank
+      RAG_EXTERNAL_RERANKER_URL: http://llama-swap.default.svc.cluster.local:8080/v1/rerank
       RAG_OPENAI_API_BASE_URL: http://litellm.default.svc.cluster.local:4000/v1
       RAG_OPENAI_API_KEY:
         valueFrom:
