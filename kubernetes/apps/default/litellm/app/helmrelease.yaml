@@ -90,9 +90,114 @@ spec:
       create: true
     proxy_config:
       model_list:
-        - model_name: "*"
+        - model_name: "gemma4"
           litellm_params:
-            model: openai/*
+            model: openai/gemma4
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "gemma4-26b-uncensored"
+          litellm_params:
+            model: openai/gemma4-26b-uncensored
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "gemma4-31b-st"
+          litellm_params:
+            model: openai/gemma4-31b-st
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "gemma4-31b-uncensored"
+          litellm_params:
+            model: openai/gemma4-31b-uncensored
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "gemma4-moe"
+          litellm_params:
+            model: openai/gemma4-moe
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "gemma4-st"
+          litellm_params:
+            model: openai/gemma4-st
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "humanizer-12b"
+          litellm_params:
+            model: openai/humanizer-12b
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "inkling-2-mini"
+          litellm_params:
+            model: openai/inkling-2-mini
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "inkling-2-mini-uncensored"
+          litellm_params:
+            model: openai/inkling-2-mini-uncensored
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "nanbeige4.2-3b"
+          litellm_params:
+            model: openai/nanbeige4.2-3b
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "nanbeige4.3-33b"
+          litellm_params:
+            model: openai/nanbeige4.3-33b
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "nemotron-bolt-e4b"
+          litellm_params:
+            model: openai/nemotron-bolt-e4b
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "ornith1.5-35b-a3b"
+          litellm_params:
+            model: openai/ornith1.5-35b-a3b
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "ornith1.5-35b-a3b-dflash"
+          litellm_params:
+            model: openai/ornith1.5-35b-a3b-dflash
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "qwen3.8-27b"
+          litellm_params:
+            model: openai/qwen3.8-27b
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "qwen3.8-27b-uncensored"
+          litellm_params:
+            model: openai/qwen3.8-27b-uncensored
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "qwen4-35b-a3b"
+          litellm_params:
+            model: openai/qwen4-35b-a3b
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "qwen4-35b-a3b-uncensored"
+          litellm_params:
+            model: openai/qwen4-35b-a3b-uncensored
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "serenity-27b"
+          litellm_params:
+            model: openai/serenity-27b
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "swift-1.5-qwen3.8-27b"
+          litellm_params:
+            model: openai/swift-1.5-qwen3.8-27b
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "bge-m3"
+          litellm_params:
+            model: openai/bge-m3
+            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
+            api_key: os.environ/LLAMA_SWAP_API_KEY
+        - model_name: "embeddinggemma-2"
+          litellm_params:
+            model: openai/embeddinggemma-2
             api_base: http://llama-swap.default.svc.cluster.local:8080/v1
             api_key: os.environ/LLAMA_SWAP_API_KEY
         - model_name: "openrouter/*"
