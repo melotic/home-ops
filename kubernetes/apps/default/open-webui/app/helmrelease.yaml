@@ -96,7 +96,7 @@ spec:
       HOME: /tmp
       OAUTH_AUTO_REDIRECT: "true"
       OPENID_REDIRECT_URI: https://open-webui.melotic.dev/oauth/oidc/login/callback
-      OPENAI_API_CONFIGS: '{"0":{"provider":"openai"}}'
+      OPENAI_API_CONFIGS: '{"0":{"provider":"litellm"}}'
       OPEN_TERMINAL_API_KEY:
         valueFrom:
           secretKeyRef:
