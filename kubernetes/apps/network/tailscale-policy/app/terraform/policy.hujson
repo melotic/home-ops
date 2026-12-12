@@ -30,11 +30,13 @@
 			"ip":  ["tcp:443", "tcp:8080"],
 		},
 		// External peers reach the default profile's Hermes A2A on 9900
-		// (bearer-token auth); homelab's agent stays internal.
+		// (bearer-token auth); homelab's agent stays internal. 8099 is a
+		// read-only static file share so a shared peer can pull an artifact
+		// back (IPA handoff); nothing on it writes.
 		{
 			"src": ["autogroup:shared"],
 			"dst": ["disco-ninja"],
-			"ip":  ["tcp:9900"],
+			"ip":  ["tcp:9900", "tcp:8099"],
 		},
 		// Outbound calls to genos's shared machine. dst autogroup:shared is
 		// source-only, hence the host alias. 9900 A2A, 8642 api_server, 443
