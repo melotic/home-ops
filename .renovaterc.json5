@@ -30,6 +30,14 @@
   },
   packageRules: [
     {
+      // Chart 1.106.5 pins k8s-operator/tailscale v1.106.5, which upstream publishes after the chart.
+      // Drop this rule once a released chart points at a published image.
+      description: "Hold tailscale-operator at 1.106.4 until the operator image is published",
+      matchDatasources: ["helm"],
+      matchPackageNames: ["tailscale-operator"],
+      allowedVersions: "<1.106.5",
+    },
+    {
       description: "Hold Alert/Provider at notification API v1beta3 until the cluster runs Flux 2.10 (installed 2.9.0 CRDs only serve v1beta3)",
       matchFileNames: ["kubernetes/components/alerts/**"],
       allowedVersions: "/^v1beta3$/",
