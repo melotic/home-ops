@@ -28,3 +28,15 @@ spec:
       port: 5144
       targetPort: 5144
       protocol: TCP
+    - name: kmsg-niobe
+      port: 5151
+      targetPort: 5151
+      protocol: TCP
+    - name: kmsg-trinity
+      port: 5152
+      targetPort: 5152
+      protocol: TCP
+    - name: kmsg-seraph
+      port: 5153
+      targetPort: 5153
+      protocol: TCP

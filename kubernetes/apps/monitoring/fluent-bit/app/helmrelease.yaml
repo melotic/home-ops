@@ -101,6 +101,24 @@ spec:
             Listen            0.0.0.0
             Port              5144
             Format            json
+        [INPUT]
+            Name              tcp
+            Tag               talos.kmsg.niobe
+            Listen            0.0.0.0
+            Port              5151
+            Format            json
+        [INPUT]
+            Name              tcp
+            Tag               talos.kmsg.trinity
+            Listen            0.0.0.0
+            Port              5152
+            Format            json
+        [INPUT]
+            Name              tcp
+            Tag               talos.kmsg.seraph
+            Listen            0.0.0.0
+            Port              5153
+            Format            json
       filters: |
         [FILTER]
             Name          record_modifier
@@ -113,6 +131,18 @@ spec:
         [FILTER]
             Name          record_modifier
             Match         talos.seraph
+            Record        node k8s-seraph
+        [FILTER]
+            Name          record_modifier
+            Match         talos.kmsg.niobe
+            Record        node k8s-niobe
+        [FILTER]
+            Name          record_modifier
+            Match         talos.kmsg.trinity
+            Record        node k8s-trinity
+        [FILTER]
+            Name          record_modifier
+            Match         talos.kmsg.seraph
             Record        node k8s-seraph
       customParsers: |-
         [PARSER]
