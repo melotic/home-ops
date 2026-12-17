@@ -70,14 +70,15 @@ spec:
       resources:
         requests:
           cpu: 100m
-          memory: 768Mi
-        limits:
           memory: 1Gi
+        limits:
+          memory: 2Gi
       storage:
         size: 16Gi
         storageClass: openebs-hostpath
       postgresql:
         parameters:
+          max_connections: "200"
           maintenance_work_mem: 128MB
           autovacuum_vacuum_cost_limit: "800"
           idle_session_timeout: "15min"
