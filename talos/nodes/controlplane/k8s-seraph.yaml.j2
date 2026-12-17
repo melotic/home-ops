@@ -22,6 +22,12 @@ name: enp6s0
 wakeOnLan:
   - magic
 ---
+---
+apiVersion: v1alpha1
+kind: KmsgLogConfig
+name: kernel-remote
+url: tcp://10.60.80.54:5153/
+---
 machine:
   logging:
     destinations:
