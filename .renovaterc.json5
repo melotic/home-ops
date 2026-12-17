@@ -38,6 +38,14 @@
       allowedVersions: "<1.106.5",
     },
     {
+      // Talos 1.14 does not support Kubernetes 1.38 (talosctl upgrade-k8s rejects the path).
+      // Drop this rule once a released Talos 1.15 is deployed.
+      description: "Hold kubelet at 1.37.x until Talos supports Kubernetes 1.38",
+      matchDatasources: ["docker"],
+      matchPackageNames: ["ghcr.io/siderolabs/kubelet"],
+      allowedVersions: "<1.38.0",
+    },
+    {
       description: "Hold Alert/Provider at notification API v1beta3 until the cluster runs Flux 2.10 (installed 2.9.0 CRDs only serve v1beta3)",
       matchFileNames: ["kubernetes/components/alerts/**"],
       allowedVersions: "/^v1beta3$/",
