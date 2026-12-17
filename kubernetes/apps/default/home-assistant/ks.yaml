@@ -20,6 +20,7 @@ spec:
       CROWDSEC_HTTPROUTE: home-assistant
       APP: home-assistant
       PG_DATABASE: home-assistant
+      PG_HOST: postgres-cluster-pooler-rw.database.svc.cluster.local
       PG_USER: home-assistant
       KOPIUR_CAPACITY: 8Gi
   sourceRef:
