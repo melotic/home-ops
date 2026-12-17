@@ -63,7 +63,7 @@ spec:
     db:
       useExisting: true
       deployStandalone: false
-      endpoint: postgres-cluster-rw.database.svc.cluster.local
+      endpoint: postgres-cluster-pooler-rw.database.svc.cluster.local
       database: litellm
       url: postgresql://$(DATABASE_USERNAME):$(DATABASE_PASSWORD)@$(DATABASE_HOST):5432/$(DATABASE_NAME)
       secret:

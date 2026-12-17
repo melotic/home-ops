@@ -14,7 +14,7 @@ spec:
       APP: sure
       ONEPASSWORD_ITEM: sure-postgres
       PG_DATABASE: sure
-      PG_HOST: postgres-cluster-rw.database.svc.cluster.local
+      PG_HOST: postgres-cluster-pooler-rw.database.svc.cluster.local
       PG_USER: sure
     substituteFrom:
       - name: cluster-models

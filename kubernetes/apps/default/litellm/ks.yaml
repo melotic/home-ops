@@ -21,7 +21,7 @@ spec:
       APP: litellm
       ONEPASSWORD_ITEM: litellm-postgres
       PG_DATABASE: litellm
-      PG_HOST: postgres-cluster-rw.database.svc.cluster.local
+      PG_HOST: postgres-cluster-pooler-rw.database.svc.cluster.local
       PG_USER: litellm
   sourceRef:
     kind: GitRepository
