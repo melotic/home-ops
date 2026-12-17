@@ -19,7 +19,7 @@ spec:
       APP: open-webui
       ONEPASSWORD_ITEM: open-webui-postgres
       PG_DATABASE: openwebui
-      PG_HOST: postgres-cluster-rw.database.svc.cluster.local
+      PG_HOST: postgres-cluster-pooler-rw.database.svc.cluster.local
       PG_USER: openwebui
     substituteFrom:
       - name: cluster-models

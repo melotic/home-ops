@@ -15,7 +15,7 @@ spec:
       APP: paperless-ngx
       ONEPASSWORD_ITEM: paperless-postgres
       PG_DATABASE: paperless
-      PG_HOST: postgres-cluster-rw.database.svc.cluster.local
+      PG_HOST: postgres-cluster-pooler-rw.database.svc.cluster.local
       PG_USER: paperless
       KOPIUR_CAPACITY: 5Gi
   sourceRef:

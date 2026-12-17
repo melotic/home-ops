@@ -54,7 +54,7 @@ spec:
               repository: ghcr.io/seerr-team/seerr
               tag: v3.5.2@sha256:aadee014b40e28cf9aa4928bc9d1183a6eb08f8c44d543cddc9efdcb16549be2
             env:
-              DB_HOST: ${PG_HOST:=postgres-cluster-rw.database.svc.cluster.local}
+              DB_HOST: ${PG_HOST:=postgres-cluster-pooler-rw.database.svc.cluster.local}
               DB_NAME: ${PG_DATABASE:=${APP}}
               DB_TYPE: postgres
               DB_USER:
