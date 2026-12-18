@@ -21,7 +21,7 @@ spec:
           effect: NoSchedule
       containers:
         - name: generic-device-plugin
-          image: docker.io/squat/generic-device-plugin:0.2.0@sha256:bf312a67334be792d3a3d3042c99225aec469957dc1737911970aebbf82d1545
+          image: docker.io/squat/generic-device-plugin:0.3.0@sha256:b239e667b965a4dd9f620c0ca816b56950d0b06c59d95f75918f2507b96b1a6a
           args:
             - --domain=squat.ai
             - --device
