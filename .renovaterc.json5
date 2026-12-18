@@ -1,32 +1,45 @@
 {
-  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
-    "github>home-operations/renovate-presets//apps/talosFactory.json5#12.0.0",
-    "config:recommended",
-    "docker:enableMajor",
-    "helpers:pinGitHubActionDigests",
-    ":dependencyDashboard",
-    ":disableRateLimiting",
-    ":semanticCommits",
+    'github>home-operations/renovate-presets//apps/talosFactory.json5#12.0.0',
+    'config:recommended',
+    'docker:enableMajor',
+    'helpers:pinGitHubActionDigests',
+    ':dependencyDashboard',
+    ':disableRateLimiting',
+    ':semanticCommits',
   ],
   platformAutomerge: true,
-  dependencyDashboard: true,
-  ignorePaths: ["**/*.sops.*", "kubernetes/apps/kyverno/policies/tests/"],
-  ignoreDeps: ["harbor.melotic.dev/library/ghidra"],
+  dependencyDashboard: {
+    enabled: true,
+  },
+  ignorePaths: [
+    '**/*.sops.*',
+    'kubernetes/apps/kyverno/policies/tests/',
+  ],
+  ignoreDeps: [
+    'harbor.melotic.dev/library/ghidra',
+  ],
   flux: {
-    managerFilePatterns: ["/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/"],
+    managerFilePatterns: [
+      '/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/',
+    ],
   },
   helmfile: {
     managerFilePatterns: [
-      "/(^|/)helmfile\\.ya?ml(?:\\.gotmpl)?(?:\\.j2)?$/",
-      "/(^|/)helmfile\\.d/.+\\.ya?ml(?:\\.gotmpl)?(?:\\.j2)?$/",
+      '/(^|/)helmfile\\.ya?ml(?:\\.gotmpl)?(?:\\.j2)?$/',
+      '/(^|/)helmfile\\.d/.+\\.ya?ml(?:\\.gotmpl)?(?:\\.j2)?$/',
     ],
   },
   kubernetes: {
-    managerFilePatterns: ["/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/"],
+    managerFilePatterns: [
+      '/(^|/)kubernetes/.+\\.ya?ml(?:\\.j2)?$/',
+    ],
   },
   kustomize: {
-    managerFilePatterns: ["/^kustomization\\.ya?ml(?:\\.j2)?$/"],
+    managerFilePatterns: [
+      '/^kustomization\\.ya?ml(?:\\.j2)?$/',
+    ],
   },
   packageRules: [
     // Every allowedVersions hold must state its unblock condition in the comment above it;
@@ -34,176 +47,281 @@
     {
       // Talos 1.14 does not support Kubernetes 1.38 (talosctl upgrade-k8s rejects the path).
       // Drop this rule once a released Talos 1.15 is deployed.
-      description: "Hold kubelet at 1.37.x until Talos supports Kubernetes 1.38",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/siderolabs/kubelet"],
-      allowedVersions: "<1.38.0",
+      description: 'Hold kubelet at 1.37.x until Talos supports Kubernetes 1.38',
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'ghcr.io/siderolabs/kubelet',
+      ],
+      allowedVersions: '<1.38.0',
     },
     {
-      description: "Hold Alert/Provider at notification API v1beta3 until the cluster runs Flux 2.10 (installed 2.9.0 CRDs only serve v1beta3)",
-      matchFileNames: ["kubernetes/components/alerts/**"],
-      allowedVersions: "/^v1beta3$/",
+      description: 'Hold Alert/Provider at notification API v1beta3 until the cluster runs Flux 2.10 (installed 2.9.0 CRDs only serve v1beta3)',
+      matchFileNames: [
+        'kubernetes/components/alerts/**',
+      ],
+      allowedVersions: '/^v1beta3$/',
     },
     {
-      description: "Override Helmfile Dependency Name",
-      matchDatasources: ["docker"],
-      matchManagers: ["helmfile"],
-      overrideDepName: "{{packageName}}",
+      description: 'Override Helmfile Dependency Name',
+      matchDatasources: [
+        'docker',
+      ],
+      matchManagers: [
+        'helmfile',
+      ],
+      overrideDepName: '{{packageName}}',
     },
     {
-      description: "Flux Operator Group",
-      groupName: "flux-operator",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["/flux-operator/", "/flux-instance/", "/flux-operator-manifests/"],
+      description: 'Flux Operator Group',
+      groupName: 'flux-operator',
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        '/flux-operator/',
+        '/flux-instance/',
+        '/flux-operator-manifests/',
+      ],
       group: {
-        commitMessageTopic: "{{{groupName}}} group",
+        commitMessageTopic: '{{{groupName}}} group',
       },
       minimumGroupSize: 3,
     },
     {
-      description: "Auto-merge minor, patch, and digest updates",
-      matchUpdateTypes: ["minor", "patch", "digest"],
+      description: 'Auto-merge minor, patch, and digest updates',
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+        'digest',
+      ],
       automerge: true,
     },
     {
       // A digest change under an unchanged LiteLLM release tag is the shape of a re-pushed image, not a release.
-      description: "Hold LiteLLM image digest updates for review",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["ghcr.io/berriai/litellm"],
-      matchUpdateTypes: ["digest"],
+      description: 'Hold LiteLLM image digest updates for review',
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'ghcr.io/berriai/litellm',
+      ],
+      matchUpdateTypes: [
+        'digest',
+      ],
       automerge: false,
     },
     {
-      description: "Auto-merge GitHub Actions",
-      matchManagers: ["github-actions"],
-      matchUpdateTypes: ["minor", "patch", "digest"],
-      minimumReleaseAge: "3 days",
+      description: 'Auto-merge GitHub Actions',
+      matchManagers: [
+        'github-actions',
+      ],
+      matchUpdateTypes: [
+        'minor',
+        'patch',
+        'digest',
+      ],
+      minimumReleaseAge: '3 days',
     },
     {
-      matchUpdateTypes: ["major"],
-      semanticCommitType: "feat",
-      commitMessagePrefix: "{{semanticCommitType}}({{semanticCommitScope}})!:",
+      matchUpdateTypes: [
+        'major',
+      ],
+      semanticCommitType: 'feat',
+      commitMessagePrefix: '{{semanticCommitType}}({{semanticCommitScope}})!:',
     },
     {
-      matchUpdateTypes: ["minor"],
-      semanticCommitType: "feat",
+      matchUpdateTypes: [
+        'minor',
+      ],
+      semanticCommitType: 'feat',
     },
     {
-      matchUpdateTypes: ["patch"],
-      semanticCommitType: "fix",
+      matchUpdateTypes: [
+        'patch',
+      ],
+      semanticCommitType: 'fix',
     },
     {
-      matchUpdateTypes: ["digest"],
-      semanticCommitType: "chore",
+      matchUpdateTypes: [
+        'digest',
+      ],
+      semanticCommitType: 'chore',
     },
     {
-      matchDatasources: ["docker"],
-      semanticCommitScope: "container",
-      commitMessageTopic: "image {{depName}}",
+      matchDatasources: [
+        'docker',
+      ],
+      semanticCommitScope: 'container',
+      commitMessageTopic: 'image {{depName}}',
     },
     {
       // Pin container image digests, but not OCIRepository chart refs
       // (ocirepository.yaml) — both are datasource=docker via the flux manager.
-      description: "Pin container image digests (HelmRelease values only)",
-      matchDatasources: ["docker"],
-      matchFileNames: ["kubernetes/**/helmrelease.yaml"],
+      description: 'Pin container image digests (HelmRelease values only)',
+      matchDatasources: [
+        'docker',
+      ],
+      matchFileNames: [
+        'kubernetes/**/helmrelease.yaml',
+      ],
       pinDigests: true,
     },
     {
       // cert-manager is the only chart that pins via its own image.digest field;
       // also pinning the tag renders an invalid double-digest ref (tag@sha256@sha256).
-      description: "cert-manager self-manages image digests",
-      matchDatasources: ["docker"],
-      matchFileNames: ["kubernetes/apps/cert-manager/cert-manager/app/helmrelease.yaml"],
+      description: 'cert-manager self-manages image digests',
+      matchDatasources: [
+        'docker',
+      ],
+      matchFileNames: [
+        'kubernetes/apps/cert-manager/cert-manager/app/helmrelease.yaml',
+      ],
       pinDigests: false,
     },
     {
       // The bundled Meilisearch chart copies image.tag into Kubernetes labels.
       // A tag@digest value therefore makes every rendered resource invalid.
-      description: "LibreChat Meilisearch chart cannot render digest-pinned tags",
-      matchPackageNames: ["docker.io/getmeili/meilisearch"],
-      matchFileNames: ["kubernetes/apps/default/librechat/app/helmrelease.yaml"],
+      description: 'LibreChat Meilisearch chart cannot render digest-pinned tags',
+      matchPackageNames: [
+        'docker.io/getmeili/meilisearch',
+      ],
+      matchFileNames: [
+        'kubernetes/apps/default/librechat/app/helmrelease.yaml',
+      ],
       pinDigests: false,
     },
     {
       // Firefly tags are `version-6.7.9`, which docker versioning treats as unversioned.
-      description: "Firefly images use a version- tag prefix",
-      matchDatasources: ["docker"],
-      matchPackageNames: ["docker.io/fireflyiii/**"],
-      versioning: "regex:^version-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+      description: 'Firefly images use a version- tag prefix',
+      matchDatasources: [
+        'docker',
+      ],
+      matchPackageNames: [
+        'docker.io/fireflyiii/**',
+      ],
+      versioning: 'regex:^version-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$',
     },
     {
       // Bulk pin rollout must be reviewed + pass CI; routine re-pins still automerge.
-      description: "Require manual review for digest pin rollout",
-      matchUpdateTypes: ["pin", "pinDigest"],
+      description: 'Require manual review for digest pin rollout',
+      matchUpdateTypes: [
+        'pin',
+        'pinDigest',
+      ],
       automerge: false,
     },
     {
-      matchDatasources: ["helm"],
-      semanticCommitScope: "helm",
-      commitMessageTopic: "chart {{depName}}",
+      matchDatasources: [
+        'helm',
+      ],
+      semanticCommitScope: 'helm',
+      commitMessageTopic: 'chart {{depName}}',
     },
     {
-      matchDatasources: ["gitlab-tags"],
-      registryUrls: ["https://gitlab.melotic.dev"],
+      matchDatasources: [
+        'gitlab-tags',
+      ],
+      registryUrls: [
+        'https://gitlab.melotic.dev',
+      ],
     },
     {
-      matchManagers: ["github-actions"],
-      semanticCommitType: "ci",
-      semanticCommitScope: "github-action",
-      commitMessageTopic: "action {{depName}}",
+      matchManagers: [
+        'github-actions',
+      ],
+      semanticCommitType: 'ci',
+      semanticCommitScope: 'github-action',
+      commitMessageTopic: 'action {{depName}}',
     },
     {
-      matchDatasources: ["github-releases"],
-      semanticCommitScope: "github-release",
-      commitMessageTopic: "release {{depName}}",
+      matchDatasources: [
+        'github-releases',
+      ],
+      semanticCommitScope: 'github-release',
+      commitMessageTopic: 'release {{depName}}',
     },
     {
-      matchManagers: ["mise"],
-      semanticCommitScope: "mise",
-      commitMessageTopic: "tool {{depName}}",
+      matchManagers: [
+        'mise',
+      ],
+      semanticCommitScope: 'mise',
+      commitMessageTopic: 'tool {{depName}}',
     },
     {
-      matchUpdateTypes: ["major"],
-      labels: ["type/major"],
+      matchUpdateTypes: [
+        'major',
+      ],
+      labels: [
+        'type/major',
+      ],
     },
     {
-      matchUpdateTypes: ["minor"],
-      labels: ["type/minor"],
+      matchUpdateTypes: [
+        'minor',
+      ],
+      labels: [
+        'type/minor',
+      ],
     },
     {
-      matchUpdateTypes: ["patch"],
-      labels: ["type/patch"],
+      matchUpdateTypes: [
+        'patch',
+      ],
+      labels: [
+        'type/patch',
+      ],
     },
     {
-      matchUpdateTypes: ["digest"],
-      labels: ["type/digest"],
+      matchUpdateTypes: [
+        'digest',
+      ],
+      labels: [
+        'type/digest',
+      ],
     },
     {
-      matchDatasources: ["docker"],
-      addLabels: ["renovate/container"],
+      matchDatasources: [
+        'docker',
+      ],
+      addLabels: [
+        'renovate/container',
+      ],
     },
     {
-      matchDatasources: ["helm"],
-      addLabels: ["renovate/helm"],
+      matchDatasources: [
+        'helm',
+      ],
+      addLabels: [
+        'renovate/helm',
+      ],
     },
     {
-      matchManagers: ["github-actions"],
-      addLabels: ["renovate/github-action"],
+      matchManagers: [
+        'github-actions',
+      ],
+      addLabels: [
+        'renovate/github-action',
+      ],
     },
     {
-      matchDatasources: ["github-releases"],
-      addLabels: ["renovate/github-release"],
+      matchDatasources: [
+        'github-releases',
+      ],
+      addLabels: [
+        'renovate/github-release',
+      ],
     },
   ],
   customManagers: [
     {
-      description: "Process annotated dependencies",
-      customType: "regex",
+      description: 'Process annotated dependencies',
+      customType: 'regex',
       managerFilePatterns: [
-        "/(^|/).+\\.env(?:\\.j2)?$/",
-        "/(^|/).+\\.sh(?:\\.j2)?$/",
-        "/(^|/).+\\.ya?ml(?:\\.j2)?$/",
+        '/(^|/).+\\.env(?:\\.j2)?$/',
+        '/(^|/).+\\.sh(?:\\.j2)?$/',
+        '/(^|/).+\\.ya?ml(?:\\.j2)?$/',
       ],
       matchStrings: [
         // # renovate: datasource=github-releases depName=k3s-io/k3s
@@ -212,23 +330,23 @@
         // version: 1.15.1
         // # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
         // KUBERNETES_VERSION=v1.31.1
-        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( repository=(?<registryUrl>\\S+))?\\n.+(:\\s|=)(&\\S+\\s)?(?<currentValue>[^\\s@]+)(?:@sha256:(?<currentDigest>[a-f0-9]{64}))?",
+        'datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( repository=(?<registryUrl>\\S+))?\\n.+(:\\s|=)(&\\S+\\s)?(?<currentValue>[^\\s@]+)(?:@sha256:(?<currentDigest>[a-f0-9]{64}))?',
         // # renovate: datasource=docker depName=ghcr.io/prometheus-operator/prometheus-operator
         // https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.80.0/example/prometheus-operator-crd/monitoring.coreos.com_alertmanagerconfigs.yaml
-        "datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n.+/(?<currentValue>(v|\\d)[^/]+)",
+        'datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n.+/(?<currentValue>(v|\\d)[^/]+)',
       ],
-      datasourceTemplate: "{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}",
+      datasourceTemplate: '{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}',
     },
     {
-      customType: "regex",
-      description: "Process OCI dependencies",
+      customType: 'regex',
+      description: 'Process OCI dependencies',
       managerFilePatterns: [
-        "/\\.yaml(?:\\.j2)?$/",
+        '/\\.yaml(?:\\.j2)?$/',
       ],
       matchStrings: [
-        "oci://(?<depName>[^:]+):(?<currentValue>\\S+)",
+        'oci://(?<depName>[^:]+):(?<currentValue>\\S+)',
       ],
-      datasourceTemplate: "docker",
+      datasourceTemplate: 'docker',
     },
   ],
 }
