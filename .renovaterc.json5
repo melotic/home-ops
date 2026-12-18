@@ -29,14 +29,8 @@
     managerFilePatterns: ["/^kustomization\\.ya?ml(?:\\.j2)?$/"],
   },
   packageRules: [
-    {
-      // Chart 1.106.5 pins k8s-operator/tailscale v1.106.5, which upstream publishes after the chart.
-      // Drop this rule once a released chart points at a published image.
-      description: "Hold tailscale-operator at 1.106.4 until the operator image is published",
-      matchDatasources: ["helm"],
-      matchPackageNames: ["tailscale-operator"],
-      allowedVersions: "<1.106.5",
-    },
+    // Every allowedVersions hold must state its unblock condition in the comment above it;
+    // a hold whose condition is already met is a bug. Monthly audit: cron job renovate-hold-audit.
     {
       // Talos 1.14 does not support Kubernetes 1.38 (talosctl upgrade-k8s rejects the path).
       // Drop this rule once a released Talos 1.15 is deployed.
