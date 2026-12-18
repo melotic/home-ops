@@ -42,7 +42,11 @@
     ],
   },
   packageRules: [
+    // Every allowedVersions hold must state its unblock condition in the comment above it;
+    // a hold whose condition is already met is a bug. Monthly audit: cron job renovate-hold-audit.
     {
+      // Talos 1.14 does not support Kubernetes 1.38 (talosctl upgrade-k8s rejects the path).
+      // Drop this rule once a released Talos 1.15 is deployed.
       description: 'Hold kubelet at 1.37.x until Talos supports Kubernetes 1.38',
       matchDatasources: [
         'docker',
@@ -95,6 +99,7 @@
       automerge: true,
     },
     {
+      // A digest change under an unchanged LiteLLM release tag is the shape of a re-pushed image, not a release.
       description: 'Hold LiteLLM image digest updates for review',
       matchDatasources: [
         'docker',
@@ -152,6 +157,8 @@
       commitMessageTopic: 'image {{depName}}',
     },
     {
+      // Pin container image digests, but not OCIRepository chart refs
+      // (ocirepository.yaml) — both are datasource=docker via the flux manager.
       description: 'Pin container image digests (HelmRelease values only)',
       matchDatasources: [
         'docker',
@@ -162,6 +169,8 @@
       pinDigests: true,
     },
     {
+      // cert-manager is the only chart that pins via its own image.digest field;
+      // also pinning the tag renders an invalid double-digest ref (tag@sha256@sha256).
       description: 'cert-manager self-manages image digests',
       matchDatasources: [
         'docker',
@@ -172,6 +181,8 @@
       pinDigests: false,
     },
     {
+      // The bundled Meilisearch chart copies image.tag into Kubernetes labels.
+      // A tag@digest value therefore makes every rendered resource invalid.
       description: 'LibreChat Meilisearch chart cannot render digest-pinned tags',
       matchPackageNames: [
         'docker.io/getmeili/meilisearch',
@@ -182,6 +193,7 @@
       pinDigests: false,
     },
     {
+      // Firefly tags are `version-6.7.9`, which docker versioning treats as unversioned.
       description: 'Firefly images use a version- tag prefix',
       matchDatasources: [
         'docker',
@@ -192,6 +204,7 @@
       versioning: 'regex:^version-(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$',
     },
     {
+      // Bulk pin rollout must be reviewed + pass CI; routine re-pins still automerge.
       description: 'Require manual review for digest pin rollout',
       matchUpdateTypes: [
         'pin',
@@ -311,7 +324,15 @@
         '/(^|/).+\\.ya?ml(?:\\.j2)?$/',
       ],
       matchStrings: [
+        // # renovate: datasource=github-releases depName=k3s-io/k3s
+        // k3s_release_version: &version v1.29.0+k3s1
+        // # renovate: datasource=helm depName=cilium repository=https://helm.cilium.io
+        // version: 1.15.1
+        // # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
+        // KUBERNETES_VERSION=v1.31.1
         'datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)( repository=(?<registryUrl>\\S+))?\\n.+(:\\s|=)(&\\S+\\s)?(?<currentValue>[^\\s@]+)(?:@sha256:(?<currentDigest>[a-f0-9]{64}))?',
+        // # renovate: datasource=docker depName=ghcr.io/prometheus-operator/prometheus-operator
+        // https://raw.githubusercontent.com/prometheus-operator/prometheus-operator/v0.80.0/example/prometheus-operator-crd/monitoring.coreos.com_alertmanagerconfigs.yaml
         'datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\n.+/(?<currentValue>(v|\\d)[^/]+)',
       ],
       datasourceTemplate: '{{#if datasource}}{{{datasource}}}{{else}}github-releases{{/if}}',
