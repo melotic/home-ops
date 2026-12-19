@@ -300,10 +300,6 @@ kind: ClientTrafficPolicy
 metadata:
   name: envoy-internal
 spec:
-  clientIPDetection:
-    xForwardedFor:
-      trustedCIDRs:
-        - 10.42.0.0/16
   headers:
     earlyRequestHeaders:
       remove:
