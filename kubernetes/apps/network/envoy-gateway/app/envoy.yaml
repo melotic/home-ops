@@ -189,6 +189,8 @@ apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
   name: envoy-internal
+  labels:
+    envoy-policy: internal
   annotations:
     external-dns.kubernetes.io/target: &hostname internal.melotic.dev
     gatus.home-operations.com/endpoint: |-
@@ -287,6 +289,22 @@ spec:
     alpnProtocols:
       - h2
       - http/1.1
+---
+# yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.envoyproxy.io/clienttrafficpolicy_v1alpha1.json
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: ClientTrafficPolicy
+metadata:
+  name: envoy-internal
+spec:
+  headers:
+    earlyRequestHeaders:
+      remove:
+        - X-Forwarded-For
+  targetSelectors:
+    - group: gateway.networking.k8s.io
+      kind: Gateway
+      matchLabels:
+        envoy-policy: internal
 ---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/gateway.networking.k8s.io/httproute_v1.json
 apiVersion: gateway.networking.k8s.io/v1
