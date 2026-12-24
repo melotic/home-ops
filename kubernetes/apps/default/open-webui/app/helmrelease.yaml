@@ -84,6 +84,7 @@ spec:
             key: uri
       VECTOR_DB: pgvector
       PGVECTOR_INITIALIZE_MAX_VECTOR_LENGTH: "768"
+      DEFAULT_MODEL_METADATA: '{"defaultFeatureIds": ["web_search"]}'
       DEFAULT_USER_ROLE: pending
       ENABLE_LOGIN_FORM: "false"
       ENABLE_OAUTH_PERSISTENT_CONFIG: "false"
