@@ -2,7 +2,10 @@
 # yaml-language-server: $schema=https://json.schemastore.org/kustomization
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+components:
+  - ../../../../components/authentik-proxy
 resources:
   - ./externalsecret.yaml
   - ./helmrelease.yaml
+  - ./httproute-ingest.yaml
   - ./ocirepository.yaml

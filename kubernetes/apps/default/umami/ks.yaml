@@ -12,6 +12,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      AUTH_POLICY_NAME: umami-auth
+      AUTH_HTTPROUTE: umami
       PG_HOST: postgres-cluster-rw.database.svc.cluster.local
   sourceRef:
     kind: GitRepository
