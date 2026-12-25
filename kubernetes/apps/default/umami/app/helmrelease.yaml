@@ -15,6 +15,13 @@ spec:
         replicas: 1
         annotations:
           reloader.stakater.com/auto: "true"
+        pod:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+            fsGroup: 1001
+            fsGroupChangePolicy: OnRootMismatch
         containers:
           app:
             image:
@@ -72,35 +79,89 @@ spec:
                 memory: 128Mi
               limits:
                 memory: 512Mi
+      sso:
+        replicas: 1
+        annotations:
+          reloader.stakater.com/auto: "true"
+        pod:
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+        containers:
+          app:
+            image:
+              repository: codeberg.org/vanutp/umami-sso
+              tag: latest@sha256:4ff13a18f195a218c022d07757be0ff00a139db96a43cc300255d31100aee9f1
+            env:
+              HOST: 0.0.0.0
+              PORT: "8000"
+              UMAMI_OIDC_ISSUER_URL: https://sso.melotic.dev/application/o/umami-oidc/
+              UMAMI_OIDC_CLIENT_ID:
+                valueFrom:
+                  secretKeyRef:
+                    name: umami-secret
+                    key: UMAMI_OIDC_CLIENT_ID
+              UMAMI_OIDC_CLIENT_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: umami-secret
+                    key: UMAMI_OIDC_CLIENT_SECRET
+              UMAMI_BASE_URL: https://analytics.melotic.dev
+              UMAMI_APP_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: umami-secret
+                    key: APP_SECRET
+              UMAMI_ADMIN_UUID: 41e2b680-648e-4b09-bcd7-3e2b10c06264
+              UMAMI_SESSION_DURATION_HOURS: "720"
+              UMAMI_LOGOUT_URL: https://sso.melotic.dev/application/o/umami-oidc/end-session/
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 8000
+                  initialDelaySeconds: 5
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: 8000
+                  initialDelaySeconds: 5
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 5m
+                memory: 16Mi
+              limits:
+                memory: 64Mi
     defaultPodOptions:
       automountServiceAccountToken: false
-      securityContext:
-        runAsNonRoot: true
-        runAsUser: 1001
-        runAsGroup: 1001
-        fsGroup: 1001
-        fsGroupChangePolicy: OnRootMismatch
     service:
       app:
+        controller: umami
         ports:
           http:
             port: *port
-    route:
-      app:
-        annotations:
-          gethomepage.dev/enabled: "true"
-          gethomepage.dev/name: "Umami"
-          gethomepage.dev/description: "Web analytics"
-          gethomepage.dev/group: "Apps"
-          gethomepage.dev/weight: "35"
-          gethomepage.dev/icon: "umami.svg"
-          gethomepage.dev/href: "https://analytics.melotic.dev"
-        hostnames:
-          - analytics.melotic.dev
-        parentRefs:
-          - name: envoy-external
-            namespace: network
-            sectionName: https
+      sso:
+        controller: sso
+        ports:
+          http:
+            port: 8000
     persistence:
       tmp:
         type: emptyDir

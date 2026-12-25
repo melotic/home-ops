@@ -82,16 +82,10 @@ entries:
 
   - model: authentik_providers_proxy.proxyprovider
     identifiers: {name: umami}
-    attrs: {!!merge <<: *provider, external_host: "https://analytics.melotic.dev"}
+    state: absent
   - model: authentik_core.application
     identifiers: {slug: umami}
-    attrs:
-      !!merge <<: *app
-      name: Umami
-      provider: !Find [authentik_providers_proxy.proxyprovider, [name, umami]]
-      group: Monitoring
-      meta_icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/umami.svg
-      meta_description: Web analytics dashboard
+    state: absent
 
   # Authentik replaces, rather than appends, this provider set. Keep every
   # embedded-proxy provider here so application blueprints cannot silently
@@ -109,7 +103,6 @@ entries:
         - !Find [authentik_providers_proxy.proxyprovider, [name, victoria-logs]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, homepage]]
         - !Find [authentik_providers_proxy.proxyprovider, [name, suggestarr]]
-        - !Find [authentik_providers_proxy.proxyprovider, [name, umami]]
 
   - model: authentik_outposts.outpost
     identifiers:

@@ -35,8 +35,8 @@ spec:
       expression: >-
         ["ghcr.io", "quay.io", "mirror.gcr.io", "docker.io", "index.docker.io", "lscr.io",
          "docker.dragonflydb.io", "zot.melotic.dev", "registry.k8s.io",
-         "registry.gitlab.com", "code.forgejo.org", "cr.fluentbit.io", "gsoci.azurecr.io",
-         "oci.element.io"]
+         "registry.gitlab.com", "code.forgejo.org", "codeberg.org", "cr.fluentbit.io",
+         "gsoci.azurecr.io", "oci.element.io"]
     - name: containers
       expression: >-
         object.spec.containers
@@ -49,5 +49,5 @@ spec:
         Container image must come from an allowlisted registry
         (ghcr.io, quay.io, mirror.gcr.io, docker.io, index.docker.io,
         lscr.io, docker.dragonflydb.io, zot.melotic.dev, registry.k8s.io,
-        registry.gitlab.com, code.forgejo.org, cr.fluentbit.io, gsoci.azurecr.io,
+        registry.gitlab.com, code.forgejo.org, codeberg.org, cr.fluentbit.io, gsoci.azurecr.io,
         oci.element.io).
