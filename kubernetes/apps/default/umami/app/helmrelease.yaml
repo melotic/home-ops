@@ -31,6 +31,11 @@ spec:
                   secretKeyRef:
                     name: umami-secret
                     key: APP_SECRET
+              TWO_FACTOR_ENCRYPTION_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: umami-secret
+                    key: TWO_FACTOR_ENCRYPTION_KEY
               DISABLE_TELEMETRY: "1"
               HOSTNAME: 0.0.0.0
               TZ: Etc/UTC
