@@ -264,6 +264,23 @@ entries:
       meta_description: OCI container registry
       meta_publisher: Zot
 
+  - model: authentik_providers_oauth2.oauth2provider
+    identifiers: {name: umami-oidc}
+    attrs:
+      !!merge <<: *provider
+      client_id: !Env UMAMI_CLIENT_ID
+      client_secret: !Env UMAMI_CLIENT_SECRET
+      redirect_uris: [{url: "https://analytics.melotic.dev/login/callback", matching_mode: strict}]
+  - model: authentik_core.application
+    identifiers: {slug: umami-oidc}
+    attrs:
+      !!merge <<: *app
+      name: Umami
+      provider: !Find [authentik_providers_oauth2.oauth2provider, [name, umami-oidc]]
+      group: Monitoring
+      meta_icon: https://cdn.jsdelivr.net/gh/selfhst/icons@main/svg/umami.svg
+      meta_description: Web analytics
+
   # Removed apps: deleting a blueprint entry does not delete the object in authentik.
   - model: authentik_core.application
     state: absent
