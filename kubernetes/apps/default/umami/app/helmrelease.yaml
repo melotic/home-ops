@@ -1,0 +1,103 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s-labs/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: umami
+spec:
+  chartRef:
+    kind: OCIRepository
+    name: umami
+  interval: 1h
+  values:
+    controllers:
+      umami:
+        replicas: 1
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/umami-software/umami
+              tag: 3.5.1@sha256:1a925990b31b11674af0236bc8ce3bc7a43606327a756a59208942f2f92f99ad
+            env:
+              DATABASE_URL:
+                valueFrom:
+                  secretKeyRef:
+                    name: umami-postgres
+                    key: uri
+              APP_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: umami-secret
+                    key: APP_SECRET
+              DISABLE_TELEMETRY: "1"
+              HOSTNAME: 0.0.0.0
+              TZ: Etc/UTC
+            probes:
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: &port 3000
+                  initialDelaySeconds: 30
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /
+                    port: *port
+                  initialDelaySeconds: 10
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: {drop: ["ALL"]}
+            resources:
+              requests:
+                cpu: 10m
+                memory: 128Mi
+              limits:
+                memory: 512Mi
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+    service:
+      app:
+        ports:
+          http:
+            port: *port
+    route:
+      app:
+        annotations:
+          gethomepage.dev/enabled: "true"
+          gethomepage.dev/name: "Umami"
+          gethomepage.dev/description: "Web analytics"
+          gethomepage.dev/group: "Apps"
+          gethomepage.dev/weight: "35"
+          gethomepage.dev/icon: "umami.svg"
+          gethomepage.dev/href: "https://analytics.melotic.dev"
+        hostnames:
+          - analytics.melotic.dev
+        parentRefs:
+          - name: envoy-external
+            namespace: network
+            sectionName: https
+    persistence:
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
