@@ -19,6 +19,7 @@ mod kube "kubernetes"
 [group: 'Talos']
 mod talos
 
+[default]
 [private]
 default:
     just --list

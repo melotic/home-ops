@@ -153,17 +153,18 @@ talosconfig endpoint='10.60.85.10':
     test -n "${ips}"
     workdir="$(mktemp -d)"
     trap 'rm -rf "${workdir}"' EXIT
+    ca="$(op read 'op://Zion/Talos/MACHINE_CA_CRT')"
+    ca_key="$(op read 'op://Zion/Talos/MACHINE_CA_KEY')"
     (
         cd "${workdir}"
-        op read 'op://Zion/Talos/MACHINE_CA_CRT' | base64 -d > ca.crt
-        op read 'op://Zion/Talos/MACHINE_CA_KEY' | base64 -d > ca.key
-        talosctl gen key --name talos-admin
-        talosctl gen csr --key talos-admin.key --ip 127.0.0.1 --roles os:admin
-        talosctl gen crt --ca ca --csr talos-admin.csr --name talos-admin --hours 8760
+        talosctl gen secrets -o secrets.yaml >/dev/null
+        CRT="${ca}" KEY="${ca_key}" \
+            yq -i '.certs.os.crt = strenv(CRT) | .certs.os.key = strenv(KEY)' secrets.yaml
+        talosctl gen config zion "https://{{ endpoint }}:6443" \
+            --with-secrets secrets.yaml --output-types talosconfig -o talosconfig >/dev/null
     )
-    ca="$(op read 'op://Zion/Talos/MACHINE_CA_CRT')"
-    crt="$(base64 -w0 < "${workdir}/talos-admin.crt")"
-    key="$(base64 -w0 < "${workdir}/talos-admin.key")"
+    crt="$(yq -r '.contexts.zion.crt' "${workdir}/talosconfig")"
+    key="$(yq -r '.contexts.zion.key' "${workdir}/talosconfig")"
     mkdir -p "$(dirname "${TALOSCONFIG}")"
     IPS="${ips}" CA="${ca}" CRT="${crt}" KEY="${key}" yq -n '
         .context = "kubernetes"
