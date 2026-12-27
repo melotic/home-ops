@@ -24,6 +24,6 @@ spec:
       AUTHENTIK_LDAP_BASE_DN: OU=ghidra,DC=ldap,DC=melotic,DC=dev
   sourceRef:
     kind: GitRepository
-    name: flux-system
-    namespace: flux-system
+    name: ghidra-server
+    namespace: internal
   targetNamespace: default

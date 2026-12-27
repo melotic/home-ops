@@ -26,6 +26,20 @@ spec:
   secretRef:
     name: internal-git
 ---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/fluxcd-community/flux2-schemas/main/gitrepository-source-v1.json
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: ghidra-server
+  namespace: internal
+spec:
+  interval: 1h
+  url: ssh://git@gitlab.melotic.dev/home-ops/ghidra-server.git
+  ref:
+    branch: main
+  secretRef:
+    name: internal-git
+---
 # yaml-language-server: $schema=https://k8s-schemas.home-operations.com/kustomize.toolkit.fluxcd.io/kustomization_v1.json
 apiVersion: kustomize.toolkit.fluxcd.io/v1
 kind: Kustomization
