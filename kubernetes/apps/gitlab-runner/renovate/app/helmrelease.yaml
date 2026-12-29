@@ -120,6 +120,10 @@ spec:
             module.exports = {
               // Enter self-hosted configuration options here.
               // https://docs.renovatebot.com/self-hosted-configuration/
+              // zot.melotic.dev resolves to a LAN address; internalHostAccess warns without an explicit allow.
+              hostRules: [
+                { matchHost: "zot.melotic.dev", allowInternal: true },
+              ],
             }
     persistence:
       config:
