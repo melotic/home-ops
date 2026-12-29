@@ -122,7 +122,7 @@ spec:
       media:
         type: nfs
         server: construct.melotic.dev
-        path: /var/nfs/shared/data
+        path: /data
         globalMounts:
           - path: /data/media
             subPath: media

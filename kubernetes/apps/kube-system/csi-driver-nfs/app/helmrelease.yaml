@@ -28,9 +28,9 @@ spec:
       name: nfs-construct
       parameters:
         server: construct.melotic.dev
-        share: /var/nfs/shared/k8s
+        share: /k8s
       mountOptions:
-        - nfsvers=3
+        - nfsvers=4.1
         - proto=tcp
         - rsize=1048576
         - wsize=1048576

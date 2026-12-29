@@ -13,7 +13,7 @@ spec:
       path: /mnt/repository
       volume:
         nfs:
-          path: /var/nfs/shared/k8s/volsync
+          path: /k8s/volsync
           server: construct.melotic.dev
   credentialProjection:
     allowed: true

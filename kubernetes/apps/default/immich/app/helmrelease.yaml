@@ -168,7 +168,7 @@ spec:
       library:
         type: nfs
         server: construct.melotic.dev
-        path: /var/nfs/shared/data
+        path: /data
         advancedMounts:
           server:
             app:
