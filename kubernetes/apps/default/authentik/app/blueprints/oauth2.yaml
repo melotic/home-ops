@@ -270,7 +270,7 @@ entries:
       !!merge <<: *provider
       client_id: !Env UMAMI_CLIENT_ID
       client_secret: !Env UMAMI_CLIENT_SECRET
-      redirect_uris: [{url: "https://analytics.melotic.dev/login/callback", matching_mode: strict}]
+      redirect_uris: [{url: "https://stats.melotic.dev/login/callback", matching_mode: strict}]
   - model: authentik_core.application
     identifiers: {slug: umami-oidc}
     attrs:

@@ -11,10 +11,10 @@ metadata:
     gethomepage.dev/group: "Apps"
     gethomepage.dev/weight: "35"
     gethomepage.dev/icon: "umami.svg"
-    gethomepage.dev/href: "https://analytics.melotic.dev"
+    gethomepage.dev/href: "https://stats.melotic.dev"
 spec:
   hostnames:
-    - analytics.melotic.dev
+    - stats.melotic.dev
   parentRefs:
     - name: envoy-external
       namespace: network
