@@ -107,7 +107,7 @@ spec:
                   secretKeyRef:
                     name: umami-secret
                     key: UMAMI_OIDC_CLIENT_SECRET
-              UMAMI_BASE_URL: https://analytics.melotic.dev
+              UMAMI_BASE_URL: https://stats.melotic.dev
               UMAMI_APP_SECRET:
                 valueFrom:
                   secretKeyRef:
