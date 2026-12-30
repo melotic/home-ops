@@ -19,7 +19,7 @@ spec:
           renovate:
             image:
               repository: ghcr.io/mend/renovate-ce
-              tag: 16.1.0-full@sha256:c9837947b738dc84877528930ca844fff8b59de9044eefd8890e5227621871dd
+              tag: 16.2.0-full@sha256:a91eb4e7577226720d2808573386da10b50b8e3c37ca2c46154be3932d2ffc53
             env:
               LOG_LEVEL: debug
               RENOVATE_ONBOARDING_CONFIG: '{"$schema":"https://docs.renovatebot.com/renovate-schema.json","extends":["config:best-practices"]}'
