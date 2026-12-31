@@ -5,22 +5,8 @@ machine:
     crt: op://Zion/Talos/MACHINE_CA_CRT
     key: op://Zion/Talos/MACHINE_CA_KEY
 cluster:
-  ca:
-    crt: op://Zion/Talos/CLUSTER_CA_CRT
-    key: op://Zion/Talos/CLUSTER_CA_KEY
-  aggregatorCA:
-    crt: op://Zion/Talos/CLUSTER_AGGREGATORCA_CRT
-    key: op://Zion/Talos/CLUSTER_AGGREGATORCA_KEY
   serviceAccount:
     key: op://Zion/Talos/CLUSTER_SERVICEACCOUNT_KEY
-  etcd:
-    ca:
-      crt: op://Zion/Talos/CLUSTER_ETCD_CA_CRT
-      key: op://Zion/Talos/CLUSTER_ETCD_CA_KEY
-    advertisedSubnets:
-      - 10.60.0.0/16
-    extraArgs:
-      listen-metrics-urls: http://0.0.0.0:2381
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
@@ -28,8 +14,45 @@ labels:
   node-role.kubernetes.io/control-plane: ""
 ---
 apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+issuingCA:
+  cert: |
+{{ ENV['TALOS_CLUSTER_CA_CRT'] | indent(4, true) }}
+  key: |
+{{ ENV['TALOS_CLUSTER_CA_KEY'] | indent(4, true) }}
+acceptedCAs:
+  - |
+{{ ENV['TALOS_CLUSTER_CA_CRT'] | indent(4, true) }}
+---
+apiVersion: v1alpha1
+kind: KubeAggregatorCAConfig
+issuingCA:
+  cert: |
+{{ ENV['TALOS_AGGREGATOR_CA_CRT'] | indent(4, true) }}
+  key: |
+{{ ENV['TALOS_AGGREGATOR_CA_KEY'] | indent(4, true) }}
+acceptedCAs:
+  - |
+{{ ENV['TALOS_AGGREGATOR_CA_CRT'] | indent(4, true) }}
+---
+apiVersion: v1alpha1
+kind: EtcdCAConfig
+issuingCA:
+  cert: |
+{{ ENV['TALOS_ETCD_CA_CRT'] | indent(4, true) }}
+  key: |
+{{ ENV['TALOS_ETCD_CA_KEY'] | indent(4, true) }}
+---
+apiVersion: v1alpha1
+kind: EtcdMemberConfig
+advertisedSubnets:
+  - 10.60.0.0/16
+extraArgs:
+  listen-metrics-urls: http://0.0.0.0:2381
+---
+apiVersion: v1alpha1
 kind: KubeAPIServerConfig
-image: registry.k8s.io/kube-apiserver:v1.37.0
+image: registry.k8s.io/kube-apiserver:v1.38.0
 certExtraSANs:
   - 127.0.0.1
   - 10.60.8.10
@@ -117,7 +140,7 @@ configuration:
 ---
 apiVersion: v1alpha1
 kind: KubeControllerManagerConfig
-image: registry.k8s.io/kube-controller-manager:v1.37.0
+image: registry.k8s.io/kube-controller-manager:v1.38.0
 extraArgs:
   bind-address: 0.0.0.0
   feature-gates: HPAScaleToZero=true
@@ -142,7 +165,7 @@ config:
 apiVersion: v1alpha1
 kind: KubeProxyConfig
 enabled: false
-image: registry.k8s.io/kube-proxy:v1.37.0
+image: registry.k8s.io/kube-proxy:v1.38.0
 ---
 apiVersion: v1alpha1
 kind: KubeSchedulerConfig
@@ -161,7 +184,7 @@ config:
               - maxSkew: 1
                 topologyKey: kubernetes.io/hostname
                 whenUnsatisfiable: ScheduleAnyway
-image: registry.k8s.io/kube-scheduler:v1.37.0
+image: registry.k8s.io/kube-scheduler:v1.38.0
 extraArgs:
   bind-address: 0.0.0.0
 ---

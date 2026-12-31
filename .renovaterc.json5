@@ -58,6 +58,19 @@
       minimumGroupSize: 3,
     },
     {
+      // The Talos control-plane image pins and the tuppr KubernetesUpgrade version must move together.
+      description: "Group Kubernetes control-plane components",
+      matchDatasources: ["docker"],
+      matchPackageNames: [
+        "ghcr.io/siderolabs/kubelet",
+        "registry.k8s.io/kube-apiserver",
+        "registry.k8s.io/kube-controller-manager",
+        "registry.k8s.io/kube-proxy",
+        "registry.k8s.io/kube-scheduler",
+      ],
+      groupName: "kubernetes",
+    },
+    {
       description: "Auto-merge minor, patch, and digest updates",
       matchUpdateTypes: ["minor", "patch", "digest"],
       automerge: true,
@@ -225,6 +238,17 @@
       description: "Process OCI dependencies",
       managerFilePatterns: ["/\\.yaml(?:\\.j2)?$/"],
       matchStrings: ["oci://(?<depName>[^:]+):(?<currentValue>\\S+)"],
+      datasourceTemplate: "docker",
+    },
+    {
+      // Talos machine config pins the Kubernetes images as `image: repo:tag`
+      // lines, which the annotated-deps regex cannot parse.
+      description: "Process Talos Kubernetes component images",
+      customType: "regex",
+      managerFilePatterns: ["/(^|/)talos\\/.+\\.ya?ml(?:\\.j2)?$/"],
+      matchStrings: [
+        "image: (?<depName>(?:registry\\.k8s\\.io/kube-[a-z-]+|ghcr\\.io/siderolabs/kubelet)):(?<currentValue>v[\\d.]+)",
+      ],
       datasourceTemplate: "docker",
     },
   ],
