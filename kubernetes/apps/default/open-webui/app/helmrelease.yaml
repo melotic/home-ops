@@ -21,8 +21,6 @@ spec:
       reloader.stakater.com/auto: "true"
     ollama:
       enabled: false
-    pipelines:
-      enabled: false
     websocket:
       enabled: true
       manager: redis
