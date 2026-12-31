@@ -107,6 +107,12 @@ download-image version node="":
 render-config node:
     read -r name ip < <(just talos node-resolve {{ node }})
     schematic="$(just talos schematic-id "$name")"
+    export TALOS_ETCD_CA_CRT="$(op read 'op://Zion/Talos/CLUSTER_ETCD_CA_CRT' | base64 -d)"
+    export TALOS_ETCD_CA_KEY="$(op read 'op://Zion/Talos/CLUSTER_ETCD_CA_KEY' | base64 -d)"
+    export TALOS_CLUSTER_CA_CRT="$(op read 'op://Zion/Talos/CLUSTER_CA_CRT' | base64 -d)"
+    export TALOS_CLUSTER_CA_KEY="$(op read 'op://Zion/Talos/CLUSTER_CA_KEY' | base64 -d)"
+    export TALOS_AGGREGATOR_CA_CRT="$(op read 'op://Zion/Talos/CLUSTER_AGGREGATORCA_CRT' | base64 -d)"
+    export TALOS_AGGREGATOR_CA_KEY="$(op read 'op://Zion/Talos/CLUSTER_AGGREGATORCA_KEY' | base64 -d)"
     role="controlplane"
     if [[ -f "{{ source_directory() }}/nodes/workers/$name.yaml.j2" ]]; then
         role="workers"
@@ -119,7 +125,7 @@ render-config node:
 
 [private]
 template file *args:
-    minijinja-cli --autoescape none --strict "{{ file }}" {{ args }} | op inject
+    minijinja-cli --autoescape none --strict --env "{{ file }}" {{ args }} | op inject
 
 [private]
 [script]
