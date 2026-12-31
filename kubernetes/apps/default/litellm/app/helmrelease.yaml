@@ -135,16 +135,6 @@ spec:
             model: openai/inkling-2-mini-uncensored
             api_base: http://llama-swap.default.svc.cluster.local:8080/v1
             api_key: os.environ/LLAMA_SWAP_API_KEY
-        - model_name: "nanbeige4.2-3b"
-          litellm_params:
-            model: openai/nanbeige4.2-3b
-            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
-            api_key: os.environ/LLAMA_SWAP_API_KEY
-        - model_name: "nanbeige4.3-33b"
-          litellm_params:
-            model: openai/nanbeige4.3-33b
-            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
-            api_key: os.environ/LLAMA_SWAP_API_KEY
         - model_name: "nemotron-bolt-e4b"
           litellm_params:
             model: openai/nemotron-bolt-e4b
@@ -178,16 +168,6 @@ spec:
         - model_name: "qwen4-35b-a3b-uncensored"
           litellm_params:
             model: openai/qwen4-35b-a3b-uncensored
-            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
-            api_key: os.environ/LLAMA_SWAP_API_KEY
-        - model_name: "serenity-27b"
-          litellm_params:
-            model: openai/serenity-27b
-            api_base: http://llama-swap.default.svc.cluster.local:8080/v1
-            api_key: os.environ/LLAMA_SWAP_API_KEY
-        - model_name: "swift-1.5-qwen3.8-27b"
-          litellm_params:
-            model: openai/swift-1.5-qwen3.8-27b
             api_base: http://llama-swap.default.svc.cluster.local:8080/v1
             api_key: os.environ/LLAMA_SWAP_API_KEY
         - model_name: "bge-m3"
