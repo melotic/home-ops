@@ -4,14 +4,18 @@ machine:
   ca:
     crt: op://Zion/Talos/MACHINE_CA_CRT
     key: op://Zion/Talos/MACHINE_CA_KEY
-cluster:
-  serviceAccount:
-    key: op://Zion/Talos/CLUSTER_SERVICEACCOUNT_KEY
 ---
 apiVersion: v1alpha1
 kind: KubeNodeConfig
 labels:
   node-role.kubernetes.io/control-plane: ""
+---
+apiVersion: v1alpha1
+kind: KubeServiceAccountConfig
+issuer:
+  privateKey: |
+{{ ENV['TALOS_SERVICE_ACCOUNT_KEY'] | indent(4, true) }}
+  issuerURL: https://10.60.8.10:6443
 ---
 apiVersion: v1alpha1
 kind: KubeAPIServerCAConfig
