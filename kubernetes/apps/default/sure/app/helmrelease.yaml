@@ -60,11 +60,13 @@ spec:
         OIDC_ISSUER: https://sso.melotic.dev/application/o/sure/
         OIDC_REDIRECT_URI: https://sure.melotic.dev/auth/openid_connect/callback
       extraEnvVars:
-        - name: DATABASE_URL
+        - name: DATABASE_URL_BASE
           valueFrom:
             secretKeyRef:
               name: sure-postgres
               key: uri
+        - name: DATABASE_URL
+          value: "$(DATABASE_URL_BASE)?prepared_statements=false"
         - name: OIDC_CLIENT_ID
           valueFrom:
             secretKeyRef:
