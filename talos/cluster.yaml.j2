@@ -12,13 +12,8 @@ machine:
     - 10.60.8.10
   features:
     diskQuotaSupport: true
-# Endpoint stays here until .cluster.serviceAccount moves: the deprecated
-# serviceAccount key requires .cluster.controlPlane.endpoint in the same document.
 cluster:
   token: op://Zion/Talos/CLUSTER_TOKEN
-  controlPlane:
-    endpoint: https://10.60.8.10:6443
-  clusterName: kubernetes
 ---
 apiVersion: v1alpha1
 kind: SeccompProfileConfig
@@ -406,6 +401,11 @@ profile:
         - open_tree
         - move_mount
         - mount_setattr
+---
+apiVersion: v1alpha1
+kind: KubeClusterConfig
+endpoint: https://10.60.8.10:6443
+clusterName: kubernetes
 ---
 apiVersion: v1alpha1
 kind: UnattendedInstallConfig

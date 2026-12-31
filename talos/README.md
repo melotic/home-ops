@@ -32,9 +32,10 @@ strategically merge into earlier ones: documents with the same `kind`/`name` are
 documents are appended. Kubernetes settings use Talos resource documents, including `KubeletConfig`,
 `KubeNetworkConfig`, and `KubePrismConfig`.
 
-The CA documents (`KubeAPIServerCAConfig`, `KubeAggregatorCAConfig`, `EtcdCAConfig`) take raw PEM, while
-the 1Password item keeps the legacy base64 encoding. `render-config` base64-decodes those references into
-environment variables and the templates indent the PEM into block scalars.
+The certificate documents (`KubeAPIServerCAConfig`, `KubeAggregatorCAConfig`, `EtcdCAConfig`) and
+`KubeServiceAccountConfig.issuer.privateKey` take raw PEM, while the 1Password item keeps the legacy
+base64 encoding. `render-config` base64-decodes those references into environment variables and the
+templates indent the PEM into block scalars.
 
 NFS mounts use NFSv3 because the NAS does not support NFSv4. The `nfs-utils` extension provides
 `rpcbind` and `rpc.statd`; `nfsmount.conf` sets `lock=False` globally, and storage classes that
