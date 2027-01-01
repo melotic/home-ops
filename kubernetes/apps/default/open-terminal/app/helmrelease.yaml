@@ -16,7 +16,7 @@ spec:
           app:
             image:
               repository: ghcr.io/open-webui/open-terminal
-              tag: openshift@sha256:0e8e68594b17022b8ad6a785ee8974496ce66bcdef83d851a656e5fc86b7f7ba
+              tag: openshift@sha256:48ee4339f250194afd0494fc9a96d82ce5cb909e3cb1524d975c02787d9a6865
             env:
               OPEN_TERMINAL_API_KEY:
                 valueFrom:
