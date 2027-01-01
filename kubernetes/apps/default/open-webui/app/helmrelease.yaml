@@ -12,7 +12,7 @@ spec:
       sourceRef:
         kind: HelmRepository
         name: open-webui
-      version: 20.2.0
+      version: 20.2.1
   values:
     fullnameOverride: open-webui
     copyAppData:
