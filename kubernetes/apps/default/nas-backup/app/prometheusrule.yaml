@@ -24,8 +24,14 @@ spec:
             severity: critical
 
         - alert: BackupCronJobFreshnessUnobservable
+          # last_successful_time stays absent until the first run completes, so a new CronJob
+          # reads as unobservable. Gate on age past one schedule period (daily) first.
           expr: |-
-            kube_cronjob_info{namespace="default", cronjob=~"nas-backup(-immich)?"} unless on(namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="default", cronjob=~"nas-backup(-immich)?"}
+            (kube_cronjob_info{namespace="default", cronjob=~"nas-backup(-immich)?"}
+              unless on(namespace, cronjob)
+            kube_cronjob_status_last_successful_time{namespace="default", cronjob=~"nas-backup(-immich)?"})
+              and on(namespace, cronjob)
+            (time() - kube_cronjob_created{namespace="default", cronjob=~"nas-backup(-immich)?"} > 90000)
           annotations:
             summary: >-
               Backup CronJob {{ $labels.cronjob }} freshness cannot be observed because last successful time is absent
