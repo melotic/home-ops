@@ -13,7 +13,7 @@ spec:
           # is retained by kube-state-metrics even after the Job succeeds, so
           # exclude Jobs that have completed successfully.
           expr: |-
-            kube_job_status_failed{namespace="default"} * on(namespace, job_name) group_left(owner_name) kube_job_owner{namespace="default", owner_kind="CronJob", owner_name=~"nas-backup"} > 0
+            kube_job_status_failed{namespace="default"} * on(namespace, job_name) group_left(owner_name) kube_job_owner{namespace="default", owner_kind="CronJob", owner_name=~"nas-backup(-immich)?"} > 0
               unless on(namespace, job_name)
             kube_job_status_succeeded{namespace="default"} > 0
           annotations:
@@ -25,7 +25,7 @@ spec:
 
         - alert: BackupCronJobFreshnessUnobservable
           expr: |-
-            kube_cronjob_info{namespace="default", cronjob=~"nas-backup"} unless on(namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="default", cronjob=~"nas-backup"}
+            kube_cronjob_info{namespace="default", cronjob=~"nas-backup(-immich)?"} unless on(namespace, cronjob) kube_cronjob_status_last_successful_time{namespace="default", cronjob=~"nas-backup(-immich)?"}
           annotations:
             summary: >-
               Backup CronJob {{ $labels.cronjob }} freshness cannot be observed because last successful time is absent
@@ -36,29 +36,31 @@ spec:
         - alert: NasBackupCronJobMissing
           expr: |-
             absent(kube_cronjob_info{namespace="default", cronjob="nas-backup"})
+              or
+            absent(kube_cronjob_info{namespace="default", cronjob="nas-backup-immich"})
           annotations:
             summary: >-
-              Backup CronJob nas-backup is missing from kube-state-metrics
+              Backup CronJob {{ $labels.cronjob }} is missing from kube-state-metrics
           for: 15m
           labels:
             severity: critical
 
         - alert: NasBackupStaleWarning
           expr: |-
-            time() - kube_cronjob_status_last_successful_time{namespace="default", cronjob="nas-backup"} > 129600
+            time() - kube_cronjob_status_last_successful_time{namespace="default", cronjob=~"nas-backup(-immich)?"} > 129600
           annotations:
             summary: >-
-              NAS backup has not completed successfully in more than 36 hours
+              Backup CronJob {{ $labels.cronjob }} has not completed successfully in more than 36 hours
           for: 15m
           labels:
             severity: warning
 
         - alert: NasBackupStaleCritical
           expr: |-
-            time() - kube_cronjob_status_last_successful_time{namespace="default", cronjob="nas-backup"} > 172800
+            time() - kube_cronjob_status_last_successful_time{namespace="default", cronjob=~"nas-backup(-immich)?"} > 172800
           annotations:
             summary: >-
-              NAS backup has not completed successfully in more than 48 hours
+              Backup CronJob {{ $labels.cronjob }} has not completed successfully in more than 48 hours
           for: 15m
           labels:
             severity: critical
