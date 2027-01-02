@@ -26,7 +26,7 @@ spec:
           app:
             image:
               repository: ghcr.io/umami-software/umami
-              tag: 3.5.1@sha256:1a925990b31b11674af0236bc8ce3bc7a43606327a756a59208942f2f92f99ad
+              tag: 3.6.0@sha256:3a6eabe4b6427c0ddb4cac01848cb89785937464edd2794ab752506d7394db23
             env:
               DATABASE_URL:
                 valueFrom:
